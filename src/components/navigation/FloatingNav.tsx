@@ -1,50 +1,32 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { BrandLogo } from "@/components/navigation/BrandLogo";
+import { useDemo } from "@/components/contact/DemoProvider";
 import { Icon } from "@/components/zillion/Icon";
 import { LanguageSwitch } from "@/components/zillion/LanguageSwitch";
 import { useCopy } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/cn";
-import type { ServiceLineId } from "@/content/zillion";
 
-type NavKey = "home" | "about" | "services" | "packages" | "contact";
+type MenuKey = "alexi" | "company";
 
-function activeKey(pathname: string): NavKey | null {
-  if (pathname === "/") return "home";
-  if (pathname.startsWith("/about") || pathname.startsWith("/leadership")) return "about";
-  if (pathname.startsWith("/packages")) return "packages";
-  if (pathname.startsWith("/contact")) return "contact";
-  if (
-    pathname.startsWith("/services") ||
-    pathname.startsWith("/products") ||
-    pathname.startsWith("/solutions") ||
-    pathname.startsWith("/industries") ||
-    pathname.startsWith("/ai-voice-agents")
-  ) {
-    return "services";
-  }
+function activeKey(pathname: string): "alexi" | "pricing" | "dtaas" | "company" | null {
+  if (pathname === "/") return "alexi";
+  if (pathname.startsWith("/alexi")) return "pricing";
+  if (pathname.startsWith("/dtaas") || pathname.startsWith("/packages")) return "dtaas";
+  if (pathname.startsWith("/about") || pathname.startsWith("/leadership") || pathname.startsWith("/contact")) return "company";
   return null;
 }
 
 export function FloatingNav() {
   const copy = useCopy();
   const location = useLocation();
+  const { openDemo } = useDemo();
   const [scrolled, setScrolled] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [lineId, setLineId] = useState<ServiceLineId>("software");
   const wrapRef = useRef<HTMLDivElement>(null);
-
-  const items: { key: NavKey; label: string; href: string }[] = [
-    { key: "home", label: copy.nav.home, href: "/" },
-    { key: "about", label: copy.nav.about, href: "/about" },
-    { key: "services", label: copy.nav.services, href: "/services/software-services" },
-    { key: "packages", label: copy.nav.packages, href: "/packages" },
-    { key: "contact", label: copy.nav.contact, href: "/contact" },
-  ];
   const current = activeKey(location.pathname);
-  const activeIndex = items.findIndex((item) => item.key === current);
-  const line = copy.lines.find((entry) => entry.id === lineId) ?? copy.lines[0];
+  const light = scrolled;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -54,19 +36,19 @@ export function FloatingNav() {
   }, []);
 
   useEffect(() => {
-    setMegaOpen(false);
+    setOpenMenu(null);
     setMobileOpen(false);
   }, [location.pathname, location.hash]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setMegaOpen(false);
+        setOpenMenu(null);
         setMobileOpen(false);
       }
     }
     function onPointerDown(event: PointerEvent) {
-      if (!wrapRef.current?.contains(event.target as Node)) setMegaOpen(false);
+      if (!wrapRef.current?.contains(event.target as Node)) setOpenMenu(null);
     }
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onPointerDown);
@@ -76,86 +58,69 @@ export function FloatingNav() {
     };
   }, []);
 
-  // Light (scrolled) state also applies while a menu panel is open over the hero.
-  const light = scrolled;
-  const textColor = light ? "text-[#1F1F1F]" : "text-white";
+  const text = light ? "text-[#1F1F1F]" : "text-white";
+  const itemClass = (active: boolean) =>
+    cn(
+      "focus-ring inline-flex items-center gap-1 rounded-full px-3 py-2 text-[13px] font-semibold whitespace-nowrap",
+      active ? "bg-white/15 text-white" : text,
+      light && active && "bg-[#182793] text-white",
+    );
+
+  function toggle(menu: MenuKey) {
+    setOpenMenu((currentMenu) => (currentMenu === menu ? null : menu));
+  }
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center p-4">
-      <div ref={wrapRef} className="pointer-events-auto relative w-full max-w-7xl 2xl:max-w-[1500px] min-[1700px]:max-w-[1650px]">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
+      <div ref={wrapRef} className="pointer-events-auto mx-auto w-full max-w-[1500px] px-3 pt-3 md:px-5">
         <nav
           aria-label="Main"
           className={cn(
-            "relative flex items-center justify-between rounded-full transition-all duration-500 ease-in-out",
-            light
-              ? "mt-2 border border-white/20 bg-white/70 px-4 py-2 shadow-lg backdrop-blur-md sm:px-6"
-              : "border border-transparent bg-white/0 px-0 py-4",
+            "flex items-center gap-2 rounded-full px-3 py-2 transition-all duration-300",
+            light ? "border border-white/50 bg-white/85 shadow-lg backdrop-blur-md" : "border border-transparent bg-transparent",
           )}
         >
           <BrandLogo tone={light ? "dark" : "light"} />
 
-          {/* Desktop link pill: 5 equal columns, sliding gradient pill marks the current page */}
-          <div
-            className={cn(
-              "absolute start-1/2 hidden -translate-x-1/2 rounded-full border p-1 backdrop-blur-md xl:block rtl:translate-x-1/2",
-              light ? "border-black/5 bg-black/[0.04]" : "border-white/30 bg-white/5",
-            )}
-          >
-            <ul className="relative grid grid-cols-5">
-              {activeIndex >= 0 ? (
-                <span
-                  aria-hidden="true"
-                  className="bg-gradient-5 absolute inset-y-0 w-1/5 rounded-full shadow-[0_0_24px_rgba(80,95,208,0.35)] transition-[inset-inline-start] duration-500 ease-out"
-                  style={{ insetInlineStart: `${activeIndex * 20}%` }}
-                />
-              ) : null}
-              {items.map((item, index) => {
-                const isActive = index === activeIndex;
-                const color = isActive ? "text-white" : textColor;
-                if (item.key === "services") {
-                  return (
-                    <li key={item.key} className="relative">
-                      <button
-                        type="button"
-                        aria-expanded={megaOpen}
-                        aria-controls="services-mega"
-                        onClick={() => setMegaOpen((open) => !open)}
-                        className={cn(
-                          "focus-ring relative flex w-[116.6px] items-center justify-center gap-1 rounded-full px-5 py-2 text-sm font-medium whitespace-nowrap transition-colors",
-                          color,
-                        )}
-                      >
-                        {item.label}
-                        <Icon name="chevronDown" size={14} className={cn("transition-transform", megaOpen && "rotate-180")} />
-                      </button>
-                    </li>
-                  );
-                }
-                return (
-                  <li key={item.key}>
-                    <Link
-                      to={item.href}
-                      aria-current={isActive ? "page" : undefined}
-                      className={cn(
-                        "focus-ring relative block w-[116.6px] rounded-full px-5 py-2 text-center text-sm font-medium whitespace-nowrap transition-colors",
-                        color,
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          <ul className="ms-auto hidden items-center gap-0.5 min-[1100px]:flex">
+            <li className="relative">
+              <button type="button" className={itemClass(current === "alexi")} aria-expanded={openMenu === "alexi"} onClick={() => toggle("alexi")}>
+                {copy.nav.alexi}
+                <Icon name="chevronDown" size={14} className={cn("transition-transform", openMenu === "alexi" && "rotate-180")} />
+              </button>
+              {openMenu === "alexi" ? <MenuPanel links={copy.nav.alexiMenu} /> : null}
+            </li>
+            <li>
+              <Link to="/alexi/pricing" className={itemClass(current === "pricing")} aria-current={current === "pricing" ? "page" : undefined}>
+                {copy.nav.pricing}
+              </Link>
+            </li>
+            <li>
+              <Link to="/dtaas" className={itemClass(current === "dtaas")} aria-current={current === "dtaas" ? "page" : undefined}>
+                {copy.nav.dtaas}
+              </Link>
+            </li>
+            <li className="relative">
+              <button type="button" className={itemClass(current === "company")} aria-expanded={openMenu === "company"} onClick={() => toggle("company")}>
+                {copy.nav.company}
+                <Icon name="chevronDown" size={14} className={cn("transition-transform", openMenu === "company" && "rotate-180")} />
+              </button>
+              {openMenu === "company" ? <MenuPanel links={copy.nav.companyMenu} /> : null}
+            </li>
+          </ul>
 
-          <div className="flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2 min-[1100px]:ms-3">
             <span className="hidden sm:block">
               <LanguageSwitch light={light} />
             </span>
+            <span className="hidden min-[1100px]:inline-flex">
+              <button type="button" className="btn-primary px-4 py-2 text-sm" onClick={() => openDemo({ intent: "demo", productSlug: "alexi" })}>
+                {copy.nav.bookDemo}
+              </button>
+            </span>
             <button
               type="button"
-              className={cn("focus-ring rounded-full p-2 transition-colors xl:hidden", light ? "text-[#1F1F1F] hover:bg-black/5" : "text-white hover:bg-white/20")}
+              className={cn("focus-ring rounded-full p-2 min-[1100px]:hidden", light ? "text-[#1F1F1F]" : "text-white")}
               aria-label={mobileOpen ? copy.nav.closeMenu : copy.nav.openMenu}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
@@ -166,130 +131,62 @@ export function FloatingNav() {
           </div>
         </nav>
 
-        {/* Services mega-menu */}
-        {megaOpen ? (
-          <div
-            id="services-mega"
-            className="absolute inset-x-0 top-full mt-4 hidden overflow-hidden rounded-[32px] border border-white/60 p-12 shadow-2xl xl:block"
-            style={{
-              background:
-                "radial-gradient(60% 80% at 15% 70%, rgba(209,250,229,0.75), transparent 70%), linear-gradient(110deg, #ffffff 0%, #f1fbf7 45%, #dbeafe 100%)",
-            }}
-          >
-            <div className="grid grid-cols-[0.9fr_1.2fr_1fr] gap-8">
-              <div>
-                <p className="mb-6 text-xs font-semibold tracking-widest text-slate-800 uppercase">{copy.nav.serviceLines}</p>
-                <div className="grid gap-3" role="tablist" aria-orientation="vertical">
-                  {copy.lines.map((entry) => (
-                    <button
-                      key={entry.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={entry.id === lineId}
-                      onMouseEnter={() => setLineId(entry.id)}
-                      onFocus={() => setLineId(entry.id)}
-                      onClick={() => setLineId(entry.id)}
-                      className={cn(
-                        "focus-ring rounded-lg px-3 py-3 text-start font-heading text-xl font-bold transition-colors",
-                        entry.id === lineId ? "bg-gradient-1 text-white shadow-md" : "text-slate-900 hover:bg-white/70",
-                      )}
-                    >
-                      {entry.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="mb-4 text-xs font-semibold tracking-widest text-slate-500 uppercase">{line.listTitle}</p>
-                <ul className="max-h-[300px] overflow-y-auto pe-2">
-                  {line.items.map((item, index) => (
-                    <li key={item.href} className="border-b border-slate-200/70 last:border-b-0">
-                      <Link
-                        to={item.href}
-                        className="focus-ring group flex items-center gap-3 rounded-lg px-2 py-3 font-semibold text-slate-700 transition-colors hover:text-blue-700"
-                      >
-                        <span className="w-6 text-xs text-slate-400">{String(index + 1).padStart(2, "0")}</span>
-                        <span className="flex-1">{item.label}</span>
-                        <Icon name="arrowRight" size={16} className="text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-blue-700 rtl:-scale-x-100" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <Link to={`/services/${line.slug}`} className="focus-ring mt-4 inline-flex items-center gap-1 rounded text-sm font-semibold text-[#182793]">
-                  {copy.nav.viewLine}
-                  <Icon name="chevronRight" size={14} className="rtl:-scale-x-100" />
-                </Link>
-              </div>
-              <div className="grid grid-cols-2 grid-rows-[1.6fr_1fr] gap-3">
-                {line.visuals.map((src, index) => (
-                  <div
-                    key={src}
-                    className={cn(
-                      "overflow-hidden rounded-xl border border-white/20 bg-[#0f1235] shadow-sm",
-                      index === 0 && "col-span-2",
-                    )}
-                  >
-                    <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {/* Mobile / tablet panel */}
         {mobileOpen ? (
-          <div
-            id="mobile-menu"
-            className="fixed inset-x-4 top-24 max-h-[calc(100svh-7rem)] overflow-y-auto rounded-3xl border border-white/50 bg-white/90 p-6 shadow-2xl backdrop-blur-xl xl:hidden"
-          >
-            <ul className="flex flex-col">
-              {items
-                .filter((item) => item.key !== "services")
-                .map((item) => (
-                  <li key={item.key} className="border-b border-slate-200/70">
-                    <Link
-                      to={item.href}
-                      className={cn("focus-ring block rounded py-2 font-medium", item.key === current ? "text-blue-600" : "text-slate-900")}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-            </ul>
-            <p className="mt-2 py-2 font-medium text-slate-900">{copy.nav.services}</p>
-            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
-              {copy.lines.map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  aria-pressed={entry.id === lineId}
-                  onClick={() => setLineId(entry.id)}
-                  className={cn(
-                    "focus-ring shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap",
-                    entry.id === lineId ? "bg-blue-600 text-white" : "bg-white text-slate-700 shadow-sm",
-                  )}
-                >
-                  {entry.short}
-                </button>
-              ))}
-            </div>
-            <p className="mt-3 font-heading font-bold text-slate-900">{line.label}</p>
-            <ul className="mt-1">
-              {line.items.map((item, index) => (
+          <div id="mobile-menu" className="mt-3 max-h-[calc(100svh-6rem)] overflow-y-auto rounded-3xl border border-white/50 bg-white p-5 text-slate-900 shadow-2xl min-[1100px]:hidden">
+            <p className="text-xs font-semibold tracking-[0.16em] text-[#182793] uppercase">{copy.nav.alexi}</p>
+            <ul className="mt-2">
+              <li>
+                <Link to="/" className="block rounded py-2 font-semibold">
+                  {copy.nav.alexi}
+                </Link>
+              </li>
+              {copy.nav.alexiMenu.map((item) => (
                 <li key={item.href}>
-                  <Link to={item.href} className="focus-ring flex items-center gap-3 rounded py-1.5 text-sm text-slate-800">
-                    <span className="w-5 text-xs font-semibold">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="flex-1">{item.label}</span>
-                    <Icon name="arrowRight" size={16} className="rtl:-scale-x-100" />
+                  <Link to={item.href} className="block rounded py-2 text-sm text-slate-700">
+                    {item.label}
                   </Link>
                 </li>
               ))}
             </ul>
-            <LanguageSwitch light block className="mt-5" />
+            <Link to="/alexi/pricing" className="mt-3 block border-t border-slate-200 py-3 font-semibold">
+              {copy.nav.pricing}
+            </Link>
+            <Link to="/dtaas" className="block border-t border-slate-200 py-3 font-semibold">
+              {copy.nav.dtaas}
+            </Link>
+            <p className="mt-2 border-t border-slate-200 pt-3 text-xs font-semibold tracking-[0.16em] text-[#182793] uppercase">{copy.nav.company}</p>
+            <ul className="mt-1">
+              {copy.nav.companyMenu.map((item) => (
+                <li key={item.href}>
+                  <Link to={item.href} className="block rounded py-2 text-sm text-slate-700">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="btn-primary mt-4 w-full px-4 py-3 text-sm" onClick={() => openDemo({ intent: "demo", productSlug: "alexi" })}>
+              {copy.nav.bookDemo}
+            </button>
+            <LanguageSwitch light block className="mt-4" />
           </div>
         ) : null}
       </div>
     </header>
+  );
+}
+
+function MenuPanel({ links }: { links: { label: string; href: string }[] }) {
+  return (
+    <div className="absolute start-0 top-full z-20 mt-3 min-w-[280px] rounded-2xl border border-slate-200 bg-white p-2 text-slate-900 shadow-xl">
+      <ul>
+        {links.map((item) => (
+          <li key={item.href}>
+            <Link to={item.href} className="focus-ring block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -18,7 +18,7 @@ export function LeadershipPage() {
 
       <section className="bg-white py-20 lg:py-24">
         <div className="cs-container">
-          <SectionTitle pill={ld.pill} pillIcon="users" title={ld.title} divider />
+          <SectionTitle title={ld.title} divider />
           <div className="mt-14 grid gap-8">
             {ld.people.map((person, index) => (
               <article
