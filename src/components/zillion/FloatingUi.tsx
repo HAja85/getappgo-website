@@ -1,24 +1,17 @@
 import { useEffect, useState } from "react";
 import { useDemo } from "@/components/contact/DemoProvider";
-import { Icon, type IconName } from "@/components/zillion/Icon";
+import { Icon } from "@/components/zillion/Icon";
 import { useCopy } from "@/i18n/LanguageProvider";
-import { getSite } from "@/lib/content/repository";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/cn";
 
-/** Social rail (right), "Let's connect!" pill (bottom centre) and back-to-top (bottom right). */
+/** "Let's connect!" pill (bottom centre) and back-to-top (bottom right). */
 export function FloatingUi() {
   const copy = useCopy();
-  const site = getSite();
   const { openDemo } = useDemo();
-  const [pastHero, setPastHero] = useState(false);
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setPastHero(window.scrollY > window.innerHeight * 0.85);
-      setShowTop(window.scrollY > 600);
-    };
+    const onScroll = () => setShowTop(window.scrollY > 600);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
@@ -28,34 +21,8 @@ export function FloatingUi() {
     };
   }, []);
 
-  const social: { icon: IconName; label: string; href: string; external?: boolean }[] = [
-    { icon: "linkedin", label: copy.floating.linkedin, href: site.social.linkedin, external: true },
-    { icon: "mail", label: copy.floating.email, href: `mailto:${site.contact.email}` },
-    { icon: "phone", label: copy.floating.phone, href: `tel:${site.contact.phone}` },
-    { icon: "whatsapp", label: copy.floating.whatsapp, href: buildWhatsAppUrl(), external: true },
-  ];
-
   return (
     <>
-      <ul className="fixed end-3 top-[40%] z-[80] flex -translate-y-1/2 flex-col gap-4 sm:end-6">
-        {social.map((item) => (
-          <li key={item.icon}>
-            <a
-              href={item.href}
-              aria-label={item.label}
-              title={item.label}
-              {...(item.external ? { target: "_blank", rel: "noreferrer" } : {})}
-              className={cn(
-                "focus-ring flex h-6 w-6 items-center justify-center rounded-full transition-all duration-300 hover:scale-110 hover:bg-white hover:text-black sm:h-8 sm:w-8",
-                pastHero ? "bg-[#6B7280] text-white shadow-md ring-2 ring-white/70" : "text-white",
-              )}
-            >
-              <Icon name={item.icon} size={16} />
-            </a>
-          </li>
-        ))}
-      </ul>
-
       <button
         type="button"
         onClick={() => openDemo({ intent: "expert" })}

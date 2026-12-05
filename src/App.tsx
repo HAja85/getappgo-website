@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 import { AppShell } from "@/components/layout/AppShell";
+import { AlexiPage } from "@/pages/AlexiPage";
+import { AlexiPricingPage } from "@/pages/AlexiPricingPage";
 import { HomePage } from "@/pages/HomePage";
 import { ProductsPage } from "@/pages/ProductsPage";
 import { ProductDetailsPage } from "@/pages/ProductDetailsPage";
@@ -20,7 +22,9 @@ export function App() {
   return (
     <Routes>
       <Route element={<AppShell />}>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<AlexiPage />} />
+        <Route path="/alexi/pricing" element={<AlexiPricingPage />} />
+        <Route path="/dtaas" element={<HomePage />} />
         <Route path="/services" element={<Navigate to="/services/software-services" replace />} />
         <Route path="/services/:slug" element={<ServicePage />} />
         <Route path="/ai-voice-agents" element={<VoiceAgentsPage />} />
