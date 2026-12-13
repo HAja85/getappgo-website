@@ -5,15 +5,10 @@ import { Icon } from "@/components/zillion/Icon";
 import { useCopy } from "@/i18n/LanguageProvider";
 import { getSite } from "@/lib/content/repository";
 
-function RollLink({ href, label }: { href: string; label: string }) {
+function FooterLink({ href, label }: { href: string; label: string }) {
   return (
-    <Link to={href} className="roll-link focus-ring block w-fit rounded">
-      <span className="roll text-[26px] font-extrabold tracking-[-0.05em] text-[#1F1F1F]/70 uppercase md:text-[30px] lg:text-[36px]">
-        <span>{label}</span>
-        <span aria-hidden="true" className="text-[#182793]">
-          {label}
-        </span>
-      </span>
+    <Link to={href} className="focus-ring block w-fit rounded py-1 text-sm font-semibold text-slate-700 hover:text-[#182793]">
+      {label}
     </Link>
   );
 }
@@ -56,7 +51,7 @@ export function Footer() {
             <ul className="flex flex-col items-center gap-0.5 md:items-start">
               {copy.footer.quickLinks.map((link) => (
                 <li key={link.href}>
-                  <RollLink {...link} />
+                  <FooterLink {...link} />
                 </li>
               ))}
             </ul>
@@ -101,7 +96,7 @@ export function Footer() {
             <ul className="flex flex-col items-center gap-0.5 md:items-end">
               {copy.footer.services.map((link) => (
                 <li key={link.href}>
-                  <RollLink {...link} />
+                  <FooterLink {...link} />
                 </li>
               ))}
             </ul>
