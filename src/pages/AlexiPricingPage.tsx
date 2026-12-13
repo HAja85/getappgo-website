@@ -78,9 +78,11 @@ export function AlexiPricingPage() {
     return { index, plan, save, pct, missed: Math.round(calls * 0.3) };
   }, [agents, salary, calls, aht, overhead]);
 
-  const summary = `${agents} agents · ${money(calls)} calls a month · ${preset >= 0 ? `${PRESETS[preset].label} · ` : ""}${
-    result.save > 0 ? `projected saving AED ${money(result.save)} a year` : "estimate to be tailored"
-  } · recommended: Alexi ${result.plan.name}`;
+  const quote = {
+    saving: result.save > 0 ? `AED ${money(result.save)}` : "To be tailored",
+    volume: `${agents} agents, ${money(calls)} calls a month`,
+    plan: `Alexi ${result.plan.name}`,
+  };
 
   function reset() {
     setPreset(BASE.preset);
@@ -341,7 +343,7 @@ export function AlexiPricingPage() {
         </div>
       </section>
 
-      <DiscoveryQuestionnaire open={open} summary={summary} onClose={() => setOpen(false)} />
+      <DiscoveryQuestionnaire open={open} quote={quote} onClose={() => setOpen(false)} />
     </div>
   );
 }

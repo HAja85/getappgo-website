@@ -33,7 +33,7 @@ export function readHoneypot(form: HTMLFormElement): string {
 
 export async function submitDemoRequest(
   request: DemoRequest,
-  meta: { fax: string; formStartedAt: number; formKind?: "discovery" },
+  meta: { fax: string; formStartedAt: number; formKind?: "discovery"; answers?: Record<string, string> },
 ): Promise<void> {
   let response: Response;
   try {
@@ -54,6 +54,7 @@ export async function submitDemoRequest(
         fax: meta.fax,
         formStartedAt: meta.formStartedAt,
         ...(meta.formKind ? { formKind: meta.formKind } : {}),
+        ...(meta.answers ? { answers: meta.answers } : {}),
       }),
     });
   } catch {

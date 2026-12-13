@@ -206,6 +206,69 @@ export const discoverySections: DiscoverySection[] = [
 
 export const discoveryQuestions = discoverySections.flatMap((section) => section.questions);
 
+export const discoveryAnswerKeys = [
+  "saving",
+  "volume",
+  "plan",
+  "contact",
+  "date",
+  "a1",
+  "a2",
+  "a3",
+  "b1",
+  "b2",
+  "b3",
+  "b4",
+  "b5",
+  "b6",
+  "b7",
+  "b8",
+  "c1",
+  "c2",
+  "d1",
+  "d2",
+  "d3",
+  "d4",
+  "d5",
+  "e1",
+  "e2",
+  "e3",
+  "e4",
+  "e5",
+  "f1",
+  "f2",
+  "f3",
+  "f4",
+  "g1",
+  "g2",
+  "g3",
+  "g4",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+] as const;
+
+export function formatDiscoveryPlain(input: {
+  company: string;
+  email: string;
+  phone: string;
+  answers: Record<string, string>;
+}): string {
+  const lines = [
+    `New discovery questionnaire: ${input.company}`,
+    `Email: ${input.email}`,
+    `Phone: ${input.phone}`,
+    "",
+  ];
+  for (const key of discoveryAnswerKeys) {
+    const value = input.answers[key]?.trim();
+    lines.push(`${key}: ${value || "Not answered"}`);
+  }
+  return lines.join("\n");
+}
+
 export function formatDiscoveryMessage(input: {
   summary: string;
   company: string;
