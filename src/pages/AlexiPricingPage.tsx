@@ -1,6 +1,6 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
+import { DiscoveryQuestionnaire } from "@/components/alexi/DiscoveryQuestionnaire";
 import { Seo } from "@/components/seo/Seo";
-import { readHoneypot, submitDemoRequest } from "@/lib/leads/submit";
 import "@/styles/alexi.css";
 
 type Plan = {
@@ -65,15 +65,6 @@ export function AlexiPricingPage() {
   const [overhead, setOverhead] = useState(BASE.overhead);
   const [tip, setTip] = useState(false);
   const [open, setOpen] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState("");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [company, setCompany] = useState("");
-  const [phone, setPhone] = useState("");
-  const [note, setNote] = useState("");
-  const [startedAt] = useState(() => Date.now());
 
   const result = useMemo(() => {
     const index = calls < 3000 ? 0 : calls <= 15000 ? 1 : 2;
@@ -98,40 +89,6 @@ export function AlexiPricingPage() {
     setCalls(BASE.calls);
     setAht(BASE.aht);
     setOverhead(BASE.overhead);
-  }
-
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (name.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(email) || company.trim().length < 2) {
-      setError("Please enter your name, a valid work email and your company.");
-      return;
-    }
-    if (!/^[0-9+\-().\s]{6,40}$/.test(phone.trim())) {
-      setError("Please enter a phone or WhatsApp number.");
-      return;
-    }
-    const message = `${summary}${note.trim() ? `\n\n${note.trim()}` : ""}`;
-    setSending(true);
-    setError("");
-    try {
-      await submitDemoRequest(
-        {
-          name: name.trim(),
-          company: company.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          productSlug: "alexi",
-          message,
-          intent: "demo",
-        },
-        { fax: readHoneypot(event.currentTarget), formStartedAt: startedAt },
-      );
-      setSent(true);
-    } catch {
-      setError("Unable to send your request right now. Please try again in a moment.");
-    } finally {
-      setSending(false);
-    }
   }
 
   return (
@@ -376,7 +333,7 @@ export function AlexiPricingPage() {
                   </div>
                 </div>
               </div>
-              <button type="button" className="ax-btn ax-btn-primary" style={{ minHeight: 58 }} onClick={() => { setOpen(true); setSent(false); setError(""); }}>
+              <button type="button" className="ax-btn ax-btn-primary" style={{ minHeight: 58 }} onClick={() => setOpen(true)}>
                 Submit your discovery form to unlock a personalized walkthrough
               </button>
             </div>
@@ -384,63 +341,7 @@ export function AlexiPricingPage() {
         </div>
       </section>
 
-      {open ? (
-        <div className="ax-modal">
-          <div role="dialog" aria-modal="true" aria-label="Discovery form" className="ax-studio ax-side ax-dialog">
-            {sent ? (
-              <>
-                <h3>Thank you</h3>
-                <p>Your growth is our commitment. We’re excited to be part of your journey! A ZillionxAI executive will contact you shortly through an email invite.</p>
-                <button type="button" className="ax-btn ax-btn-primary" style={{ alignSelf: "flex-start" }} onClick={() => setOpen(false)}>
-                  Close
-                </button>
-              </>
-            ) : (
-              <form className="ax-form" onSubmit={onSubmit} noValidate>
-                <h3>Discovery form</h3>
-                <div className="ax-summary">{summary}</div>
-                <div aria-hidden="true" className="sr-only">
-                  <label htmlFor="roi-fax">Fax</label>
-                  <input id="roi-fax" name="fax" tabIndex={-1} autoComplete="off" defaultValue="" />
-                </div>
-                <label className="ax-field">
-                  Full name
-                  <input type="text" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} />
-                </label>
-                <label className="ax-field">
-                  Work email
-                  <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
-                </label>
-                <label className="ax-field">
-                  Company
-                  <input type="text" autoComplete="organization" value={company} onChange={(event) => setCompany(event.target.value)} />
-                </label>
-                <label className="ax-field">
-                  Phone / WhatsApp
-                  <input type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} />
-                </label>
-                <label className="ax-field">
-                  Tell us about your call volume or goals
-                  <textarea rows={3} value={note} onChange={(event) => setNote(event.target.value)} />
-                </label>
-                {error ? (
-                  <span role="alert" style={{ color: "#ffb86b", fontSize: "0.9rem" }}>
-                    {error}
-                  </span>
-                ) : null}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                  <button type="submit" className="ax-btn ax-btn-primary" disabled={sending}>
-                    {sending ? "Sending…" : "Submit"}
-                  </button>
-                  <button type="button" className="ax-btn" onClick={() => setOpen(false)}>
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      ) : null}
+      <DiscoveryQuestionnaire open={open} summary={summary} onClose={() => setOpen(false)} />
     </div>
   );
 }

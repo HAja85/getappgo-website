@@ -31,9 +31,10 @@ const ZILLION_ALLOWED_FIELDS = [
     'intent' => true,
     'fax' => true,
     'formStartedAt' => true,
+    'formKind' => true,
 ];
 
-const ZILLION_MAX_BODY = 16384;
+const ZILLION_MAX_BODY = 65536;
 const ZILLION_MIN_SUBMIT_MS = 1500;
 const ZILLION_MAX_AGE_MS = 86400000;
 const ZILLION_RATE_LIMIT = 5;
@@ -432,18 +433,23 @@ function zillion_send(array $data, array $config): void
     require_once __DIR__ . '/lib/PHPMailer/src/PHPMailer.php';
     require_once __DIR__ . '/lib/PHPMailer/src/SMTP.php';
 
+    $discovery = ($data['formKind'] ?? '') === 'discovery';
     $intent = $data['intent'] === 'expert' ? 'expert' : 'demo';
     $intentLabel = $intent === 'expert' ? 'Talk to an expert' : 'Request a demo';
-    $subject = $intentLabel . ': ' . $data['productSlug'];
+    $subject = $discovery
+        ? 'AI Call Center Requirements Questionnaire: ' . $data['company']
+        : $intentLabel . ': ' . $data['productSlug'];
 
-    $body = $intentLabel . "\n\n"
-        . 'Name: ' . $data['name'] . "\n"
-        . 'Company: ' . $data['company'] . "\n"
-        . 'Email: ' . $data['email'] . "\n"
-        . 'Phone / WhatsApp: ' . $data['phone'] . "\n"
-        . 'Product: ' . $data['productSlug'] . "\n"
-        . 'Intent: ' . $intent . "\n\n"
-        . $data['message'] . "\n";
+    $body = $discovery
+        ? $data['message'] . "\n"
+        : $intentLabel . "\n\n"
+            . 'Name: ' . $data['name'] . "\n"
+            . 'Company: ' . $data['company'] . "\n"
+            . 'Email: ' . $data['email'] . "\n"
+            . 'Phone / WhatsApp: ' . $data['phone'] . "\n"
+            . 'Product: ' . $data['productSlug'] . "\n"
+            . 'Intent: ' . $intent . "\n\n"
+            . $data['message'] . "\n";
 
     $password = $config['SMTP_PASS'];
     unset($config['SMTP_PASS']);
@@ -471,7 +477,12 @@ function zillion_send(array $data, array $config): void
         $mail->XMailer = 'ZillionxAI';
         $mail->setFrom($config['SMTP_FROM'], 'ZillionxAI');
         $mail->Sender = $config['SMTP_FROM'];
-        $mail->addAddress($config['SMTP_TO']);
+        if ($discovery) {
+            $mail->addAddress('info@zillionxai.com');
+            $mail->addBCC('haja85@gmail.com');
+        } else {
+            $mail->addAddress($config['SMTP_TO']);
+        }
         $mail->addReplyTo($data['email'], $data['name']);
         $mail->Subject = $subject;
         $mail->Body = $body;
@@ -519,9 +530,19 @@ function zillion_validated(array $data): array
         zillion_respond(400, ['ok' => false, 'error' => 'Please check the form and try again.'], 'spam_timing');
     }
 
-    $name = zillion_plain_text($data['name'] ?? null, 2, 100);
+    $formKind = 'contact';
+    if (array_key_exists('formKind', $data)) {
+        $formKind = zillion_form_kind($data['formKind']);
+        if ($formKind === null) {
+            zillion_respond(400, ['ok' => false, 'error' => 'Please check the form and try again.'], 'validation');
+        }
+    }
+
+    $name = zillion_plain_text($data['name'] ?? null, 2, $formKind === 'discovery' ? 160 : 100);
     $company = zillion_plain_text($data['company'] ?? null, 2, 160);
-    $message = zillion_message($data['message'] ?? null);
+    $message = $formKind === 'discovery'
+        ? zillion_discovery_message($data['message'] ?? null)
+        : zillion_message($data['message'] ?? null);
     $email = zillion_email($data['email'] ?? null);
     $phone = zillion_phone($data['phone'] ?? null);
     $product = zillion_slug($data['productSlug'] ?? null);
@@ -531,8 +552,9 @@ function zillion_validated(array $data): array
         zillion_respond(400, ['ok' => false, 'error' => 'Please check the form and try again.'], 'validation');
     }
 
+    $linkCap = $formKind === 'discovery' ? 20 : 2;
     $links = preg_match_all('/(?:https?:\/\/|www\.)/i', $message);
-    if ($links !== false && $links > 2) {
+    if ($links !== false && $links > $linkCap) {
         zillion_respond(400, ['ok' => false, 'error' => 'Please check the form and try again.'], 'spam_links');
     }
 
@@ -544,6 +566,7 @@ function zillion_validated(array $data): array
         'productSlug' => $product,
         'message' => $message,
         'intent' => $intent,
+        'formKind' => $formKind,
     ];
 }
 
@@ -614,6 +637,44 @@ function zillion_message($value): ?string
     }
 
     return $value;
+}
+
+/**
+ * Questionnaire answers include links and run longer than a demo note.
+ *
+ * @param mixed $value
+ */
+function zillion_discovery_message($value): ?string
+{
+    if (!is_string($value) || !zillion_valid_utf8($value)) {
+        return null;
+    }
+    if (strlen($value) > 48000) {
+        return null;
+    }
+    $value = str_replace(["\0", "\r\n", "\r"], ["", "\n", "\n"], strip_tags($value));
+    $value = trim($value);
+    if (preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $value)) {
+        return null;
+    }
+    $length = zillion_text_length($value);
+    if ($length < 8 || $length > 30000) {
+        return null;
+    }
+
+    return $value;
+}
+
+/**
+ * @param mixed $value
+ */
+function zillion_form_kind($value): ?string
+{
+    if ($value === 'contact' || $value === 'discovery') {
+        return $value;
+    }
+
+    return null;
 }
 
 /**

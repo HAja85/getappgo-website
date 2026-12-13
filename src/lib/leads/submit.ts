@@ -33,7 +33,7 @@ export function readHoneypot(form: HTMLFormElement): string {
 
 export async function submitDemoRequest(
   request: DemoRequest,
-  meta: { fax: string; formStartedAt: number },
+  meta: { fax: string; formStartedAt: number; formKind?: "discovery" },
 ): Promise<void> {
   let response: Response;
   try {
@@ -53,9 +53,13 @@ export async function submitDemoRequest(
         intent: request.intent,
         fax: meta.fax,
         formStartedAt: meta.formStartedAt,
+        ...(meta.formKind ? { formKind: meta.formKind } : {}),
       }),
     });
   } catch {
+    if (meta.formKind === "discovery") {
+      throw new Error("Unable to send your request right now.");
+    }
     window.location.href = buildMailto(request);
     return;
   }
