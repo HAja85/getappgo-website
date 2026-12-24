@@ -27,7 +27,7 @@ export function Footer() {
     }
     setStatus("ok");
     // No newsletter backend yet: hand the address to the team inbox.
-    window.location.href = `mailto:${site.contact.email}?subject=${encodeURIComponent("Newsletter subscription")}&body=${encodeURIComponent(`Please subscribe ${email} to ZillionAI updates.`)}`;
+    window.location.href = `mailto:${site.contact.email}?subject=${encodeURIComponent("Newsletter subscription")}&body=${encodeURIComponent(`Please subscribe ${email} to ZillionxAI updates.`)}`;
   }
 
   return (

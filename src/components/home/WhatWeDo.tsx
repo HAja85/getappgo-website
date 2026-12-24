@@ -71,7 +71,7 @@ export function WhatWeDo() {
 
         <div className="mt-16 flex flex-col items-center gap-8 rounded-2xl bg-gray-100/70 p-8 text-center shadow-sm md:mt-20 md:flex-row md:p-12 md:text-start">
           <div className="flex w-full justify-center md:w-[30%]">
-            <img src="/images/zillion/mark.svg" alt="" width={160} height={160} className="h-28 w-28 md:h-40 md:w-40" />
+            <img src="/images/brand/zillionxai-mark.png" alt="" width={160} height={160} className="h-28 w-28 md:h-40 md:w-40" />
           </div>
           <div className="md:w-[70%]">
             <p className="inline-flex items-center gap-2 text-sm font-semibold text-green-700">

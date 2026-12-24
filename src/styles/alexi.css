@@ -75,6 +75,7 @@
 }
 
 .ax-hero {
+  position: relative;
   padding-top: clamp(130px, 16vw, 190px);
   padding-bottom: clamp(60px, 8vw, 100px);
   overflow: hidden;

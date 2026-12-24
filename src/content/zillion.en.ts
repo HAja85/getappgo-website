@@ -45,7 +45,7 @@ export type ServicePage = {
 
 const en = {
   meta: {
-    brand: "ZillionAI",
+    brand: "ZillionxAI",
     homeTitle: "Alexi | AI Front Desk and Call Center",
     homeDescription:
       "Alexi is ZillionxAI's AI Front Desk and Call Center. It answers every call, follows up every lead, and hands off to your team with the full context.",
@@ -150,8 +150,8 @@ const en = {
   ] as ServiceLine[],
   hero: {
     badge: "Digital Transformation-as-a-Service",
-    title: "Software, AI & Hardware Solutions",
-    sub: "Custom business software, AI applications that connect and automate your systems, and the IT hardware your teams run on, all delivered by ZillionAI.",
+    title: "DTaaS Solutions",
+    sub: "Custom business software, AI applications that connect and automate your systems, and the IT hardware your teams run on, all delivered by ZillionxAI.",
     cta: "Request Demo",
     stats: [
       { value: "3", label: "Service lines", gradient: false },
@@ -291,7 +291,7 @@ const en = {
       },
     ] as { title: string; subtitle: string; body: string; bullets: string[]; href: string; accent: "green" | "violet" | "blue" }[],
     illus: {
-      chatTitle: "ZillionAI Agent",
+      chatTitle: "ZillionxAI Agent",
       chatStatus: "Online",
       chat: [
         { from: "user", text: "Hi, can I book a demo for Tuesday?" },
@@ -299,7 +299,7 @@ const en = {
         { from: "user", text: "Yes please." },
         { from: "agent", text: "Booked. I've sent the invite to your email." },
       ],
-      hub: "ZillionAI",
+      hub: "ZillionxAI",
       hubNodes: ["ERP", "CRM", "Helpdesk", "E-commerce", "Email", "WhatsApp"],
       flowTitle: "Purchase approval",
       flow: [
@@ -390,16 +390,16 @@ const en = {
       accent: "Understand and Act",
       body: "Human-like AI voice agents that speak Arabic and English, qualify leads, book appointments and support customers.",
     },
-    privacy: { badge: "Legal", title: "Privacy", accent: "Policy", body: "How ZillionAI handles the information you send us." },
+    privacy: { badge: "Legal", title: "Privacy", accent: "Policy", body: "How ZillionxAI handles the information you send us." },
     notFound: { badge: "404", title: "Page", accent: "Not Found", body: "The page you are looking for has moved or does not exist." },
   },
   about: {
-    seoDescription: "ZillionAI delivers custom software, AI applications, integration and automation, and business IT hardware.",
+    seoDescription: "ZillionxAI delivers custom software, AI applications, integration and automation, and business IT hardware.",
     hero: {
-      badge: "About ZillionAI",
+      badge: "About ZillionxAI",
       title: "Building Smarter",
       accent: "Business Technology",
-      body: "ZillionAI brings software, AI and hardware together so businesses can plan, build and equip their operations with one team.",
+      body: "ZillionxAI brings software, AI and hardware together so businesses can plan, build and equip their operations with one team.",
     },
     stats: [
       { value: "3", label: "Service lines", icon: "layers" },
@@ -409,7 +409,7 @@ const en = {
     ] as { value: string; label: string; icon: IconName }[],
     storyTitle: "Our Story",
     story: [
-      "ZillionAI started from a simple observation: the software a business runs, the automation around it and the hardware underneath are usually bought from three different vendors, and the gaps between them are where projects slow down.",
+      "ZillionxAI started from a simple observation: the software a business runs, the automation around it and the hardware underneath are usually bought from three different vendors, and the gaps between them are where projects slow down.",
       "We design enterprise applications and AI platforms as one portfolio. Teams can start with a system of record, add AI agents and automation, or commission a custom application, and source the laptops, servers and network equipment to run it.",
       "Every engagement follows the same path: understand the operation, design the right mix, implement it with your team and keep improving it after launch.",
     ],
@@ -421,7 +421,7 @@ const en = {
       { title: "Enterprise trust", body: "Security, access control and support are part of the product, not extras.", icon: "shield" },
       { title: "One team", body: "Software, AI and hardware planned together, with a single point of contact.", icon: "users" },
     ] as { title: string; body: string; icon: IconName }[],
-    whyTitle: "Why Businesses Choose ZillionAI",
+    whyTitle: "Why Businesses Choose ZillionxAI",
     why: [
       { title: "Full-stack delivery", body: "Applications, integrations and devices delivered as one plan.", icon: "layers" },
       { title: "Arabic and English", body: "Interfaces, AI agents and support in both languages.", icon: "globe" },
@@ -438,11 +438,11 @@ const en = {
     ],
     cta: {
       title: "Ready to Transform Your Business Technology",
-      body: "Partner with ZillionAI for software, AI and hardware delivered as one plan.",
+      body: "Partner with ZillionxAI for software, AI and hardware delivered as one plan.",
     },
   },
   contact: {
-    seoDescription: "Request a demo or talk to a ZillionAI expert about software, AI and hardware.",
+    seoDescription: "Request a demo or talk to a ZillionxAI expert about software, AI and hardware.",
     hero: {
       badge: "Contact our team",
       title: "Transform How You",
@@ -500,12 +500,12 @@ const en = {
   },
   packages: {
     seoTitle: "Packages",
-    seoDescription: "ZillionAI packages: Digital Maturity Assessment, AI for Customer Service, and Digital Transformation and AI Partner.",
+    seoDescription: "ZillionxAI packages: Digital Maturity Assessment, AI for Customer Service, and Digital Transformation and AI Partner.",
     hero: {
       badge: "Packages",
       title: "Start Where It Matters,",
       accent: "Scale With Confidence",
-      body: "Three ways to work with ZillionAI, from a clear roadmap to AI in customer service to an ongoing transformation partnership.",
+      body: "Three ways to work with ZillionxAI, from a clear roadmap to AI in customer service to an ongoing transformation partnership.",
     },
     pill: "Choose your starting point",
     title: "Packages Built Around Outcomes",
@@ -552,11 +552,11 @@ const en = {
   },
   leadership: {
     seoTitle: "Leadership Team",
-    seoDescription: "Leadership team of ZillionAI.",
+    seoDescription: "Leadership team of ZillionxAI.",
     hero: {
       badge: "Leadership",
       title: "The People Behind",
-      accent: "ZillionAI",
+      accent: "ZillionxAI",
       body: "A founding team that combines business strategy, sales and delivery, and product management to turn digital transformation into measurable results.",
     },
     pill: "Meet the founders",
@@ -570,10 +570,10 @@ const en = {
         initials: "S",
         quote: "Every engagement should end with a result the business can measure.",
         story: [
-          "Shahul founded ZillionAI to give growing businesses a single partner for their digital transformation, from the first assessment to the systems they run every day.",
+          "Shahul founded ZillionxAI to give growing businesses a single partner for their digital transformation, from the first assessment to the systems they run every day.",
           "As Managing Director he sets the company's direction and leads the Digital Transformation-as-a-Service model: advisory, solutions, implementation and managed services under one roof.",
           "He works directly with business owners and leadership teams to understand where growth is being held back, and to agree what success should look like before any technology is chosen.",
-          "His focus is practical outcomes and return on investment rather than technology for its own sake, which is why every ZillionAI package starts with the business problem.",
+          "His focus is practical outcomes and return on investment rather than technology for its own sake, which is why every ZillionxAI package starts with the business problem.",
           "Shahul also leads the company's partnerships, bringing the right mix of SaaS, AI and specialist expertise to each client.",
         ],
       },
@@ -585,7 +585,7 @@ const en = {
         initials: "M",
         quote: "Clients should feel the same team from the first meeting to go-live and beyond.",
         story: [
-          "Malick co-founded ZillionAI and leads both sales and delivery, so the people who understand a client's needs are the same people accountable for delivering them.",
+          "Malick co-founded ZillionxAI and leads both sales and delivery, so the people who understand a client's needs are the same people accountable for delivering them.",
           "He guides clients from the first conversation through scoping, proposal and implementation, keeping the plan tied to the outcomes agreed at the start.",
           "Malick oversees delivery across the partner ecosystem, coordinating specialists and making sure every project runs to a clear plan, timeline and quality standard.",
           "He places strong emphasis on communication and transparency, with regular reviews so clients always know what has been delivered and what comes next.",
@@ -600,7 +600,7 @@ const en = {
         initials: "S",
         quote: "Good products make powerful technology simple, safe and accountable.",
         story: [
-          "Sarafudeen co-founded ZillionAI and leads product management across the company's software platforms and AI applications.",
+          "Sarafudeen co-founded ZillionxAI and leads product management across the company's software platforms and AI applications.",
           "He turns client needs and market insight into clear product roadmaps, deciding what to build, in what order, and how success will be measured.",
           "His product approach puts governance and control first: AI features are designed with approvals, audit trails and safety controls built in from the start.",
           "He works closely with engineering and delivery teams so that products are not only well designed but practical to implement and support.",
@@ -616,12 +616,12 @@ const en = {
 en.servicePages = {
   "software-services": {
     seoTitle: "Software Services",
-    seoDescription: "Custom software and business applications from ZillionAI: ERP, CRM, helpdesk, facilities, e-commerce and custom development.",
+    seoDescription: "Custom software and business applications from ZillionxAI: ERP, CRM, helpdesk, facilities, e-commerce and custom development.",
     hero: {
       badge: "Software services",
       title: "Business Software",
       accent: "Built Around You",
-      body: "Ready platforms you can configure quickly, or custom business applications designed around your exact workflow, delivered and supported by ZillionAI.",
+      body: "Ready platforms you can configure quickly, or custom business applications designed around your exact workflow, delivered and supported by ZillionxAI.",
       primary: "Talk to us",
       secondary: "Request a demo",
       card: {
@@ -647,7 +647,7 @@ en.servicePages = {
       ],
     },
     why: {
-      pill: "Why ZillionAI",
+      pill: "Why ZillionxAI",
       title: "Business Software Built for Scale",
       body: "Systems designed to integrate, grow with your team and stay supported after launch.",
       items: [
@@ -671,7 +671,7 @@ en.servicePages = {
   },
   "ai-integration-automation": {
     seoTitle: "AI Applications, Integration & Automation",
-    seoDescription: "AI-powered applications, system integration and business workflow automation from ZillionAI.",
+    seoDescription: "AI-powered applications, system integration and business workflow automation from ZillionxAI.",
     hero: {
       badge: "AI applications & automation",
       title: "AI That Connects",
@@ -702,7 +702,7 @@ en.servicePages = {
       ],
     },
     why: {
-      pill: "Why ZillionAI",
+      pill: "Why ZillionxAI",
       title: "Automation Built for Scale",
       body: "AI and automation designed around measurable outcomes and clear human hand-offs.",
       items: [
@@ -726,7 +726,7 @@ en.servicePages = {
   },
   "hardware-procurement": {
     seoTitle: "Hardware Procurement",
-    seoDescription: "Sourcing, buying and selling business IT hardware with ZillionAI: laptops, servers, networking, printers and meeting rooms.",
+    seoDescription: "Sourcing, buying and selling business IT hardware with ZillionxAI: laptops, servers, networking, printers and meeting rooms.",
     hero: {
       badge: "Hardware procurement",
       title: "Business IT Hardware",
@@ -756,7 +756,7 @@ en.servicePages = {
       ],
     },
     why: {
-      pill: "Why ZillionAI",
+      pill: "Why ZillionxAI",
       title: "Hardware Matched to Your Software",
       body: "Devices specified for the applications and AI tools your teams will actually run.",
       items: [
