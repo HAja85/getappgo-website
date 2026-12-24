@@ -100,16 +100,21 @@
   pointer-events: none;
 }
 .ax-hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+.ax-hero h1 { font-size: clamp(2.15rem, 4.4vw, 3.55rem); max-width: 18ch; }
+.ax-hero .ax-lead { max-width: 62ch; }
 .ax-pill {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  max-width: 100%;
   padding: 7px 16px;
   border: 1px solid var(--ax-line);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.04);
   color: var(--ax-muted);
-  font-size: 0.9rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
 }
 .ax-dot {
   width: 8px;
@@ -126,6 +131,7 @@
 .ax-lead { color: var(--ax-muted); font-size: clamp(1.05rem, 1.6vw, 1.25rem); max-width: 56ch; margin: 24px 0 36px; }
 .ax-cta-row { display: flex; flex-wrap: wrap; gap: 14px; }
 .ax-assure { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 34px; color: var(--ax-muted); font-size: 0.92rem; }
+.ax-hero .ax-assure { flex-direction: column; gap: 8px; font-size: 0.88rem; }
 .ax-assure span::before {
   content: "";
   display: inline-block;

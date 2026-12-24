@@ -200,26 +200,23 @@ export function AlexiPage() {
           <div>
             <div className="ax-pill">
               <span className="ax-dot" />
-              Alexi AI Call Center is live 24/7
+              AI FRONT DESK & CALL CENTER • POWERED BY ZILLIONXAI
             </div>
             <h1 style={{ marginTop: 26 }}>
-              Every call answered. <em className="ax-grad">Every lead followed up.</em>
+              Every Call Answered. Every Lead Captured. <em className="ax-grad">24/7.</em>
             </h1>
             <p className="ax-lead">
-              Alexi's AI Call Center picks up inbound calls, makes outbound ones, books appointments and updates your CRM. When a caller needs a person, it hands over with the full context.
+              Meet Alexi—Your AI front desk and AI call center. Answer inbound calls, follow up on leads, book appointments, qualify customers, and connect every conversation to your business systems. Available 24/7 and fluent in Arabic, English, and your preferred languages.
             </p>
             <div className="ax-cta-row">
               <button type="button" className="ax-btn ax-btn-primary" onClick={() => preset("demo")}>
-                Book a Demo
-              </button>
-              <button type="button" className="ax-btn" onClick={() => preset("expert")}>
-                Talk to Alexi
+                Book a Live Demo and Live Test
               </button>
             </div>
             <div className="ax-assure">
-              <span>No hold music</span>
-              <span>Human handoff built in</span>
-              <span>Live in days, not months</span>
+              <span>Hosted on Azure UAE North - UAE PDPL, DIFC & ADGM Compliant</span>
+              <span>Native e& / du & Bring Your Own SIP Ready</span>
+              <span>Live in 4 Days</span>
             </div>
           </div>
 
