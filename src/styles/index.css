@@ -210,7 +210,7 @@ html[lang="ar"] body * {
 }
 
 .bg-gradient-5 {
-  background-image: linear-gradient(90deg, #505fd0 16%, #ca51aa 75.48%);
+  background-image: linear-gradient(135deg, #6c7cff, #9b8cff);
 }
 
 .text-gradient-1 {
@@ -259,14 +259,15 @@ html[dir="rtl"] .text-gradient-hero {
   border-radius: 9999px;
   color: #fff;
   font-weight: 600;
-  background-image: linear-gradient(90deg, #505fd0 16%, #ca51aa 75.48%);
-  box-shadow: 0 0 40px rgba(24, 39, 147, 0.25);
+  background-image: linear-gradient(135deg, #6c7cff, #9b8cff);
+  box-shadow: 0 10px 34px -10px rgba(108, 124, 255, 0.75);
   transition: all 0.3s ease;
 }
 
 .btn-primary:hover {
-  transform: scale(1.05);
-  box-shadow: 0 0 40px rgba(24, 39, 147, 0.4);
+  transform: translateY(-2px);
+  background-image: linear-gradient(135deg, #7d8cff, #a99cff);
+  box-shadow: 0 14px 40px -8px rgba(108, 124, 255, 0.95);
 }
 
 .btn-primary:focus-visible,

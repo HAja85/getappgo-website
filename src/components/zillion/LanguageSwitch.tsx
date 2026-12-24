@@ -30,10 +30,10 @@ export function LanguageSwitch({ light = false, block = false, className }: Lang
       <span
         aria-hidden="true"
         className={cn(
-          "bg-gradient-5 absolute top-1 bottom-1 w-[calc(50%-4px)] transition-[left] duration-300 ease-out",
+          "absolute top-1 bottom-1 w-[calc(50%-4px)] transition-[left] duration-300 ease-out",
           block ? "top-1.5 bottom-1.5 w-[calc(50%-6px)] rounded-xl" : "rounded-full",
         )}
-        style={{ left: index === 0 ? (block ? 6 : 4) : "50%" }}
+        style={{ left: index === 0 ? (block ? 6 : 4) : "50%", background: "linear-gradient(135deg, #6c7cff, #9b8cff)" }}
       />
       {options.map((option) => {
         const active = option.value === lang;

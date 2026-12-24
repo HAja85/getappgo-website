@@ -5,7 +5,6 @@ import { demoRequestSchema } from "@/lib/content/schema";
 import { getAiAgents, getProducts, getSite } from "@/lib/content/repository";
 import { readHoneypot, submitDemoRequest } from "@/lib/leads/submit";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { Button } from "@/components/ui/Button";
 import { useDemo } from "./DemoProvider";
 import type { DemoIntent } from "@/types";
 import { serviceOptions } from "@/lib/services";
@@ -43,8 +42,8 @@ export function DemoDialog() {
   const copy = useMemo(
     () =>
       intent === "expert"
-        ? { title: site.demo.expertTitle, subtitle: site.demo.expertSubtitle }
-        : { title: site.demo.title, subtitle: site.demo.subtitle },
+        ? { title: site.demo.expertTitle, subtitle: site.demo.expertSubtitle, kicker: "Talk to an expert" }
+        : { title: site.demo.title, subtitle: site.demo.subtitle, kicker: "Book a Demo" },
     [intent, site.demo],
   );
 
@@ -73,130 +72,150 @@ export function DemoDialog() {
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && closeDemo()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-sm" />
-        <Dialog.Content className="fixed top-[8vh] left-1/2 z-[90] max-h-[84vh] w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2 overflow-auto rounded-[28px] border border-line bg-ink-soft p-6 shadow-[0_24px_80px_rgba(24,39,147,0.25)] md:p-8">
-          <Dialog.Title className="font-display text-2xl font-semibold text-mist">{copy.title}</Dialog.Title>
-          <Dialog.Description className="mt-2 text-sm leading-6 text-muted">
-            {copy.subtitle}
-          </Dialog.Description>
-
-          {status === "success" ? (
-            <div className="mt-8">
-              <p className="text-mist">{site.demo.successTitle}</p>
-              <p className="mt-2 text-sm text-muted">{site.demo.successBody}</p>
-              <Button className="mt-6" onClick={closeDemo}>
-                Close
-              </Button>
+        <Dialog.Overlay className="lead-overlay" />
+        <Dialog.Content className="dq lead-dialog">
+          <aside className="dq-side">
+            <div>
+              <div className="dq-kicker">ZillionxAI</div>
+              <Dialog.Title asChild>
+                <h2>{copy.title}</h2>
+              </Dialog.Title>
             </div>
-          ) : (
-            <form className="mt-6 grid gap-4" onSubmit={onSubmit} noValidate>
-              <div aria-hidden="true" className="sr-only">
-                <label htmlFor="d-fax">Fax</label>
-                <input id="d-fax" name="fax" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+            <div className="dq-saving">
+              <div>{copy.kicker}</div>
+              <Dialog.Description asChild>
+                <strong className="lead-dialog-copy">{copy.subtitle}</strong>
+              </Dialog.Description>
+            </div>
+            <p className="lead-dialog-note">Share your details and a specialist will follow up by email or WhatsApp.</p>
+          </aside>
+          <div className="dq-main">
+            <div className="dq-top">
+              <div className="dq-progress">
+                <div>{status === "success" ? "Request received" : "Contact details"}</div>
+                <div className="dq-bar" aria-hidden="true">
+                  <div style={{ width: status === "success" ? "100%" : "42%" }} />
+                </div>
               </div>
-              <Field label="Name" error={errors.name}>
-                <input
-                  value={form.name}
-                  onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
-                  autoComplete="name"
-                />
-              </Field>
-              <Field label="Company" error={errors.company}>
-                <input
-                  value={form.company}
-                  onChange={(event) => setForm((current) => ({ ...current, company: event.target.value }))}
-                  autoComplete="organization"
-                />
-              </Field>
-              <Field label="Work email" error={errors.email}>
-                <input
-                  type="email"
-                  value={form.email}
-                  onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
-                  autoComplete="email"
-                />
-              </Field>
-              <Field label="Phone / WhatsApp" error={errors.phone}>
-                <input
-                  value={form.phone}
-                  onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))}
-                  autoComplete="tel"
-                />
-              </Field>
-              <Field label="Product" error={errors.productSlug}>
-                <Select.Root
-                  value={form.productSlug || undefined}
-                  onValueChange={(value) => setForm((current) => ({ ...current, productSlug: value }))}
-                >
-                  <Select.Trigger className="flex h-11 w-full items-center justify-between rounded-2xl border border-line bg-ink px-4 text-left text-sm text-mist">
-                    <Select.Value placeholder="Select a product" />
-                  </Select.Trigger>
-                  <Select.Portal>
-                    <Select.Content position="popper" sideOffset={6} className="z-[100] max-h-[50vh] overflow-auto rounded-2xl border border-line bg-ink-elevated">
-                      <Select.Viewport className="p-2">
-                        <p className="px-3 py-2 text-[11px] tracking-[0.14em] text-muted uppercase">Service lines</p>
-                        {serviceOptions.map((option) => (
-                          <Select.Item
-                            key={option.slug}
-                            value={option.slug}
-                            className="cursor-pointer rounded-xl px-3 py-2 text-sm text-mist outline-none data-[highlighted]:bg-accent/10"
-                          >
-                            <Select.ItemText>{option.name}</Select.ItemText>
-                          </Select.Item>
-                        ))}
-                        <p className="mt-2 px-3 py-2 text-[11px] tracking-[0.14em] text-muted uppercase">AI Voice Agents</p>
-                        {agents.map((agent) => (
-                          <Select.Item
-                            key={agent.slug}
-                            value={agent.slug}
-                            className="cursor-pointer rounded-xl px-3 py-2 text-sm text-mist outline-none data-[highlighted]:bg-accent/10"
-                          >
-                            <Select.ItemText>{agent.name}</Select.ItemText>
-                          </Select.Item>
-                        ))}
-                        <p className="mt-2 px-3 py-2 text-[11px] tracking-[0.14em] text-muted uppercase">Applications</p>
-                        {products.map((product) => (
-                          <Select.Item
-                            key={product.slug}
-                            value={product.slug}
-                            className="cursor-pointer rounded-xl px-3 py-2 text-sm text-mist outline-none data-[highlighted]:bg-accent/10"
-                          >
-                            <Select.ItemText>{product.name}</Select.ItemText>
-                          </Select.Item>
-                        ))}
-                      </Select.Viewport>
-                    </Select.Content>
-                  </Select.Portal>
-                </Select.Root>
-              </Field>
-              <Field label="Message" error={errors.message}>
-                <textarea
-                  rows={4}
-                  value={form.message}
-                  onChange={(event) => setForm((current) => ({ ...current, message: event.target.value }))}
-                />
-              </Field>
-              {status === "error" ? (
-                <p className="text-sm text-red-600">Unable to send your request. Please try WhatsApp or email.</p>
-              ) : null}
-              <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-                <Button type="submit" disabled={status === "submitting"}>
-                  {status === "submitting" ? "Sending…" : copy.title}
-                </Button>
-                <a
-                  className="inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm text-mist"
-                  href={buildWhatsAppUrl(form.productSlug || productSlug)}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  WhatsApp an expert
-                </a>
+              <Dialog.Close className="dq-close">Close</Dialog.Close>
+            </div>
+
+            {status === "success" ? (
+              <div className="dq-form">
+                <div className="dq-done">
+                  <h3>{site.demo.successTitle}</h3>
+                  <p>{site.demo.successBody}</p>
+                  <button type="button" className="dq-next" onClick={closeDemo}>
+                    Close
+                  </button>
+                </div>
               </div>
-            </form>
-          )}
-          <Dialog.Close className="absolute top-4 right-4 text-sm text-muted hover:text-mist">
-            Close
-          </Dialog.Close>
+            ) : (
+              <form className="dq-form lead-form" onSubmit={onSubmit} noValidate>
+                <div aria-hidden="true" className="dq-hp">
+                  <label htmlFor="d-fax">Fax</label>
+                  <input id="d-fax" name="fax" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+                </div>
+                <div className="dq-row">
+                  <Field label="Name" error={errors.name}>
+                    <input
+                      value={form.name}
+                      onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+                      autoComplete="name"
+                      aria-invalid={errors.name ? true : undefined}
+                    />
+                  </Field>
+                  <Field label="Company" error={errors.company}>
+                    <input
+                      value={form.company}
+                      onChange={(event) => setForm((current) => ({ ...current, company: event.target.value }))}
+                      autoComplete="organization"
+                      aria-invalid={errors.company ? true : undefined}
+                    />
+                  </Field>
+                </div>
+                <div className="dq-row">
+                  <Field label="Work email" error={errors.email}>
+                    <input
+                      type="email"
+                      value={form.email}
+                      onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
+                      autoComplete="email"
+                      aria-invalid={errors.email ? true : undefined}
+                    />
+                  </Field>
+                  <Field label="Phone / WhatsApp" error={errors.phone}>
+                    <input
+                      value={form.phone}
+                      onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))}
+                      autoComplete="tel"
+                      aria-invalid={errors.phone ? true : undefined}
+                    />
+                  </Field>
+                </div>
+                <Field label="Product" error={errors.productSlug}>
+                  <Select.Root
+                    value={form.productSlug || undefined}
+                    onValueChange={(value) => setForm((current) => ({ ...current, productSlug: value }))}
+                  >
+                    <Select.Trigger className="lead-select" aria-invalid={errors.productSlug ? true : undefined}>
+                      <Select.Value placeholder="Select a product" />
+                    </Select.Trigger>
+                    <Select.Portal>
+                      <Select.Content position="popper" sideOffset={6} className="lead-select-menu">
+                        <Select.Viewport className="p-2">
+                          <p className="lead-select-label">Service lines</p>
+                          {serviceOptions.map((option) => (
+                            <Select.Item key={option.slug} value={option.slug} className="lead-select-item">
+                              <Select.ItemText>{option.name}</Select.ItemText>
+                            </Select.Item>
+                          ))}
+                          <p className="lead-select-label">AI Voice Agents</p>
+                          {agents.map((agent) => (
+                            <Select.Item key={agent.slug} value={agent.slug} className="lead-select-item">
+                              <Select.ItemText>{agent.name}</Select.ItemText>
+                            </Select.Item>
+                          ))}
+                          <p className="lead-select-label">Applications</p>
+                          {products.map((product) => (
+                            <Select.Item key={product.slug} value={product.slug} className="lead-select-item">
+                              <Select.ItemText>{product.name}</Select.ItemText>
+                            </Select.Item>
+                          ))}
+                        </Select.Viewport>
+                      </Select.Content>
+                    </Select.Portal>
+                  </Select.Root>
+                </Field>
+                <Field label="Message" error={errors.message}>
+                  <textarea
+                    rows={4}
+                    value={form.message}
+                    onChange={(event) => setForm((current) => ({ ...current, message: event.target.value }))}
+                    aria-invalid={errors.message ? true : undefined}
+                  />
+                </Field>
+                {status === "error" ? (
+                  <p className="dq-error" role="alert">
+                    Unable to send your request. Please try WhatsApp or email.
+                  </p>
+                ) : null}
+                <div className="dq-actions">
+                  <a
+                    className="dq-back lead-whatsapp"
+                    href={buildWhatsAppUrl(form.productSlug || productSlug)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    WhatsApp an expert
+                  </a>
+                  <button type="submit" className="dq-next" disabled={status === "submitting"}>
+                    {status === "submitting" ? "Sending…" : copy.title}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -213,13 +232,11 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="grid gap-2 text-sm">
-      <span className="text-muted">{label}</span>
-      <div className="[&_input]:h-11 [&_input]:rounded-2xl [&_input]:border [&_input]:border-line [&_input]:bg-ink [&_input]:px-4 [&_input]:text-mist [&_textarea]:rounded-2xl [&_textarea]:border [&_textarea]:border-line [&_textarea]:bg-ink [&_textarea]:p-4 [&_textarea]:text-mist">
-        {children}
-      </div>
+    <label className="dq-label">
+      <span>{label}</span>
+      {children}
       {error ? (
-        <span className="text-xs text-red-600" role="alert">
+        <span className="lead-field-error" role="alert">
           {error}
         </span>
       ) : null}

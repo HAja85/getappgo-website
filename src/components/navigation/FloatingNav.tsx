@@ -149,8 +149,8 @@ export function FloatingNav() {
               {indicator.visible ? (
                 <span
                   aria-hidden="true"
-                  className="bg-gradient-5 absolute inset-y-0 rounded-full shadow-[0_0_24px_rgba(80,95,208,0.35)] transition-[inset-inline-start,width] duration-500 ease-out"
-                  style={{ insetInlineStart: indicator.start, width: indicator.width }}
+                  className="absolute inset-y-0 rounded-full shadow-[0_10px_34px_-10px_rgba(108,124,255,0.75)] transition-[inset-inline-start,width] duration-500 ease-out"
+                  style={{ insetInlineStart: indicator.start, width: indicator.width, background: "linear-gradient(135deg, #6c7cff, #9b8cff)" }}
                 />
               ) : null}
               {items.map((item) => {
@@ -201,7 +201,7 @@ export function FloatingNav() {
             <span className="hidden xl:inline-flex">
               <button
                 type="button"
-                className="bg-gradient-5 focus-ring inline-flex items-center rounded-full px-4 py-2 text-sm font-medium text-white shadow-[0_0_24px_rgba(80,95,208,0.35)] transition-transform hover:scale-105"
+                className="ax-btn ax-btn-primary focus-ring px-4 py-2 text-sm"
                 onClick={() => openDemo({ intent: "demo", productSlug: "alexi" })}
               >
                 {copy.nav.bookDemo}
@@ -340,7 +340,7 @@ export function FloatingNav() {
             </ul>
             <button
               type="button"
-              className="bg-gradient-5 focus-ring mt-5 w-full rounded-full px-4 py-3 text-sm font-medium text-white"
+              className="ax-btn ax-btn-primary focus-ring mt-5 w-full px-4 py-3 text-sm"
               onClick={() => openDemo({ intent: "demo", productSlug: "alexi" })}
             >
               {copy.nav.bookDemo}

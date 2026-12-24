@@ -255,7 +255,11 @@ export function AlexiPricingPage() {
                 </button>
                 <span style={{ fontWeight: 600, lineHeight: 1.35 }}>Include UAE Overhead Costs (+25%)</span>
                 <button type="button" className="ax-info" aria-label="What UAE overhead costs include" aria-expanded={tip} onClick={() => setTip((value) => !value)}>
-                  i
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                    <circle cx="12" cy="8" r="1.15" fill="currentColor" />
+                    <path d="M12 11.2v5.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  </svg>
                 </button>
                 {tip ? (
                   <div role="tooltip" className="ax-tip">

@@ -83,7 +83,7 @@ export function WhatWeDo() {
             <button
               type="button"
               onClick={() => openDemo({ intent: "expert" })}
-              className="focus-ring mt-6 inline-flex items-center gap-2 rounded-2xl bg-green-600 px-6 py-3 font-semibold text-white shadow-lg transition-colors hover:bg-green-700"
+              className="btn-primary focus-ring mt-6 px-6 py-3 text-sm"
             >
               {copy.trust.cta}
               <Icon name="arrowUpRight" size={16} className="rtl:-scale-x-100" />
