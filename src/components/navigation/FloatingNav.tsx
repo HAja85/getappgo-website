@@ -10,8 +10,11 @@ import { cn } from "@/lib/cn";
 type NavKey = "alexi" | "pricing" | "dtaas" | "company";
 type Panel = "alexi" | "company";
 
-const MEGA_BACKGROUND =
-  "radial-gradient(60% 80% at 15% 70%, rgba(209,250,229,0.75), transparent 70%), linear-gradient(110deg, #ffffff 0%, #f1fbf7 45%, #dbeafe 100%)";
+const SUBMENU_PANEL =
+  "w-max max-w-[min(92vw,560px)] rounded-2xl border border-[rgba(160,175,255,0.18)] bg-[#121a36] p-3 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.85)]";
+const SUBMENU_LINK =
+  "focus-ring group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#eef1fb] hover:bg-[rgba(108,124,255,0.16)]";
+const SUBMENU_HEADING = "px-3 pb-2 pt-1 text-[11px] font-semibold tracking-widest text-[#9aa5c9] uppercase";
 
 function activeKey(pathname: string): NavKey | null {
   if (pathname === "/") return "alexi";
@@ -87,8 +90,7 @@ export function FloatingNav() {
     };
   }, []);
 
-  const light = scrolled;
-  const textColor = light ? "text-[#1F1F1F]" : "text-white";
+  const textColor = "text-white";
   const linkClass =
     "focus-ring relative z-[1] flex items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors xl:px-4";
 
@@ -115,7 +117,7 @@ export function FloatingNav() {
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [current, copy.nav, light, panel]);
+  }, [current, copy.nav, panel]);
 
   function openPanel(next: Panel) {
     setPanel(next);
@@ -132,17 +134,17 @@ export function FloatingNav() {
           aria-label="Main"
           className={cn(
             "relative flex items-center justify-between rounded-full transition-all duration-500 ease-in-out",
-            light
-              ? "mt-2 border border-white/20 bg-white/70 px-4 py-2 shadow-lg backdrop-blur-md sm:px-6"
+            scrolled
+              ? "mt-2 border border-[rgba(160,175,255,0.18)] bg-[#0a0f1f]/88 px-4 py-2 shadow-lg backdrop-blur-md sm:px-6"
               : "border border-transparent bg-white/0 px-0 py-4",
           )}
         >
-          <BrandLogo tone={light ? "dark" : "light"} />
+          <BrandLogo tone="light" />
 
           <div
             className={cn(
               "absolute start-1/2 hidden -translate-x-1/2 rounded-full border p-1 backdrop-blur-md xl:block rtl:translate-x-1/2",
-              light ? "border-black/5 bg-black/[0.04]" : "border-white/30 bg-white/5",
+              scrolled ? "border-[rgba(160,175,255,0.18)] bg-white/5" : "border-white/30 bg-white/5",
             )}
           >
             <ul ref={listRef} className="relative flex items-center">
@@ -163,6 +165,7 @@ export function FloatingNav() {
                       key={item.key}
                       className="relative"
                       onMouseEnter={() => openPanel(item.panel!)}
+                      onMouseLeave={() => setPanel(null)}
                     >
                       <button
                         type="button"
@@ -175,6 +178,59 @@ export function FloatingNav() {
                         {item.label}
                         <Icon name="chevronDown" size={14} className={cn("transition-transform", open && "rotate-180")} />
                       </button>
+                      {open && item.panel === "alexi" ? (
+                        <div className="absolute start-0 top-full z-20 pt-3">
+                          <div id="alexi-mega" className={SUBMENU_PANEL}>
+                            <p className={SUBMENU_HEADING}>{copy.nav.alexi}</p>
+                            <ul className="grid gap-1">
+                              {copy.nav.alexiMenu.map((entry, index) => (
+                                <li key={entry.href}>
+                                  <Link to={entry.href} className={SUBMENU_LINK}>
+                                    <span className="w-6 text-xs text-[#9b8cff]">{String(index + 1).padStart(2, "0")}</span>
+                                    <span className="flex-1 whitespace-nowrap">{entry.label}</span>
+                                    <Icon name="arrowRight" size={16} className="text-[#6c7cff] rtl:-scale-x-100" />
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      ) : null}
+                      {open && item.panel === "company" ? (
+                        <div className="absolute end-0 top-full z-20 pt-3">
+                          <div id="company-mega" className={SUBMENU_PANEL}>
+                            <div className="grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+                              <section aria-labelledby="company-group-heading">
+                                <p id="company-group-heading" className={SUBMENU_HEADING}>
+                                  {copy.nav.ourCompany}
+                                </p>
+                                <ul className="grid gap-1">
+                                  {companyGroup.map((entry, index) => (
+                                    <li key={entry.href}>
+                                      <Link to={entry.href} className={SUBMENU_LINK}>
+                                        <span className="w-6 text-xs text-[#9b8cff]">{String(index + 1).padStart(2, "0")}</span>
+                                        <span className="flex-1 whitespace-nowrap">{entry.label}</span>
+                                        <Icon name="arrowRight" size={16} className="text-[#6c7cff] rtl:-scale-x-100" />
+                                      </Link>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </section>
+                              <div aria-hidden="true" className="hidden w-px self-stretch bg-[rgba(160,175,255,0.18)] sm:block" />
+                              <ul className="grid content-start gap-1 sm:pt-7">
+                                {companyLinks.map((entry) => (
+                                  <li key={entry.href}>
+                                    <Link to={entry.href} className={SUBMENU_LINK}>
+                                      <span className="flex-1 whitespace-nowrap">{entry.label}</span>
+                                      <Icon name="arrowRight" size={16} className="text-[#6c7cff] rtl:-scale-x-100" />
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                      ) : null}
                     </li>
                   );
                 }
@@ -196,7 +252,7 @@ export function FloatingNav() {
 
           <div className="flex items-center gap-2">
             <span className="hidden sm:block">
-              <LanguageSwitch light={light} />
+              <LanguageSwitch />
             </span>
             <span className="hidden xl:inline-flex">
               <button
@@ -209,7 +265,7 @@ export function FloatingNav() {
             </span>
             <button
               type="button"
-              className={cn("focus-ring rounded-full p-2 transition-colors xl:hidden", light ? "text-[#1F1F1F] hover:bg-black/5" : "text-white hover:bg-white/20")}
+              className="focus-ring rounded-full p-2 text-white transition-colors hover:bg-white/20 xl:hidden"
               aria-label={mobileOpen ? copy.nav.closeMenu : copy.nav.openMenu}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
@@ -220,88 +276,18 @@ export function FloatingNav() {
           </div>
         </nav>
 
-        {panel === "alexi" ? (
-          <div
-            id="alexi-mega"
-            className="absolute inset-x-0 top-full mt-4 hidden overflow-hidden rounded-[32px] border border-white/60 p-12 shadow-2xl xl:block"
-            style={{ background: MEGA_BACKGROUND }}
-            onMouseLeave={() => setPanel(null)}
-          >
-            <p className="mb-6 text-xs font-semibold tracking-widest text-slate-800 uppercase">{copy.nav.alexi}</p>
-            <ul className="grid gap-2 md:grid-cols-2">
-              {copy.nav.alexiMenu.map((item, index) => (
-                <li key={item.href}>
-                  <Link
-                    to={item.href}
-                    className="focus-ring group flex items-center gap-3 rounded-xl px-3 py-3 font-semibold text-slate-800 hover:bg-white/70"
-                  >
-                    <span className="w-6 text-xs text-slate-400">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="flex-1">{item.label}</span>
-                    <Icon name="arrowRight" size={16} className="text-slate-300 group-hover:text-blue-700 rtl:-scale-x-100" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-
-        {panel === "company" ? (
-          <div
-            id="company-mega"
-            className="absolute inset-x-0 top-full mt-4 hidden overflow-hidden rounded-[32px] border border-white/60 p-12 shadow-2xl xl:block"
-            style={{ background: MEGA_BACKGROUND }}
-            onMouseLeave={() => setPanel(null)}
-          >
-            <div className="grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-              <section aria-labelledby="company-group-heading">
-                <p id="company-group-heading" className="mb-6 text-xs font-semibold tracking-widest text-slate-800 uppercase">
-                  {copy.nav.ourCompany}
-                </p>
-                <ul className="grid gap-2">
-                  {companyGroup.map((item, index) => (
-                    <li key={item.href}>
-                      <Link
-                        to={item.href}
-                        className="focus-ring group flex items-center gap-3 rounded-xl px-3 py-3 font-semibold text-slate-800 hover:bg-white/70"
-                      >
-                        <span className="w-6 text-xs text-slate-400">{String(index + 1).padStart(2, "0")}</span>
-                        <span className="flex-1">{item.label}</span>
-                        <Icon name="arrowRight" size={16} className="text-slate-300 group-hover:text-blue-700 rtl:-scale-x-100" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-              <div aria-hidden="true" className="hidden w-px self-stretch bg-slate-200/80 md:block" />
-              <ul className="grid content-start gap-2">
-                {companyLinks.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      to={item.href}
-                      className="focus-ring group flex items-center gap-3 rounded-xl px-3 py-3 font-semibold text-slate-800 hover:bg-white/70"
-                    >
-                      <span className="flex-1">{item.label}</span>
-                      <Icon name="arrowRight" size={16} className="text-slate-300 group-hover:text-blue-700 rtl:-scale-x-100" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        ) : null}
-
         {mobileOpen ? (
           <div
             id="mobile-menu"
-            className="fixed inset-x-4 top-24 z-[80] max-h-[calc(100svh-7rem)] overflow-y-auto rounded-3xl border border-white/50 bg-white/90 p-6 pb-28 shadow-2xl backdrop-blur-xl xl:hidden"
+            className="fixed inset-x-4 top-24 z-[80] max-h-[calc(100svh-7rem)] overflow-y-auto rounded-3xl border border-[rgba(160,175,255,0.18)] bg-[#0a0f1f]/95 p-6 pb-28 shadow-2xl backdrop-blur-xl xl:hidden"
           >
-            <Link to="/" className={cn("focus-ring block rounded py-2 font-medium", current === "alexi" ? "text-blue-600" : "text-slate-900")}>
+            <Link to="/" className={cn("focus-ring block rounded py-2 font-medium", current === "alexi" ? "text-[#9b8cff]" : "text-white")}>
               {copy.nav.alexi}
             </Link>
             <ul className="mb-2">
               {copy.nav.alexiMenu.map((item) => (
                 <li key={item.href}>
-                  <Link to={item.href} className="focus-ring block rounded py-1.5 text-sm text-slate-800">
+                  <Link to={item.href} className="focus-ring block rounded py-1.5 text-sm text-[#c7cbea]">
                     {item.label}
                   </Link>
                 </li>
@@ -309,30 +295,30 @@ export function FloatingNav() {
             </ul>
             <Link
               to="/alexi/pricing"
-              className={cn("focus-ring block rounded border-t border-slate-200/70 py-2 font-medium", current === "pricing" ? "text-blue-600" : "text-slate-900")}
+              className={cn("focus-ring block rounded border-t border-[rgba(160,175,255,0.18)] py-2 font-medium", current === "pricing" ? "text-[#9b8cff]" : "text-white")}
             >
               {copy.nav.pricing}
             </Link>
             <Link
               to="/dtaas"
-              className={cn("focus-ring block rounded border-t border-slate-200/70 py-2 font-medium", current === "dtaas" ? "text-blue-600" : "text-slate-900")}
+              className={cn("focus-ring block rounded border-t border-[rgba(160,175,255,0.18)] py-2 font-medium", current === "dtaas" ? "text-[#9b8cff]" : "text-white")}
             >
               {copy.nav.dtaas}
             </Link>
-            <p className="mt-4 font-medium text-slate-900">{copy.nav.ourCompany}</p>
+            <p className="mt-4 font-medium text-white">{copy.nav.ourCompany}</p>
             <ul>
               {companyGroup.map((item) => (
                 <li key={item.href}>
-                  <Link to={item.href} className="focus-ring block rounded py-1.5 text-sm text-slate-800">
+                  <Link to={item.href} className="focus-ring block rounded py-1.5 text-sm text-[#c7cbea]">
                     {item.label}
                   </Link>
                 </li>
               ))}
             </ul>
-            <ul className="mt-3 border-t border-slate-200/70 pt-2">
+            <ul className="mt-3 border-t border-[rgba(160,175,255,0.18)] pt-2">
               {companyLinks.map((item) => (
-                <li key={item.href} className="border-b border-slate-200/70 last:border-b-0">
-                  <Link to={item.href} className="focus-ring block rounded py-2 font-medium text-slate-900">
+                <li key={item.href} className="border-b border-[rgba(160,175,255,0.18)] last:border-b-0">
+                  <Link to={item.href} className="focus-ring block rounded py-2 font-medium text-white">
                     {item.label}
                   </Link>
                 </li>
@@ -345,7 +331,7 @@ export function FloatingNav() {
             >
               {copy.nav.bookDemo}
             </button>
-            <LanguageSwitch light block className="mt-5" />
+            <LanguageSwitch block className="mt-5" />
           </div>
         ) : null}
       </div>

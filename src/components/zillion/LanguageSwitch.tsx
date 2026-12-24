@@ -23,7 +23,7 @@ export function LanguageSwitch({ light = false, block = false, className }: Lang
       dir="ltr"
       className={cn(
         "relative inline-flex rounded-full border p-1 backdrop-blur-md",
-        block ? "w-full bg-slate-100/80 border-white p-1.5 rounded-2xl" : light ? "border-black/5 bg-white" : "border-white/30 bg-white/5",
+        block ? "w-full rounded-2xl border-[rgba(160,175,255,0.18)] bg-white/5 p-1.5" : light ? "border-black/5 bg-white" : "border-white/30 bg-white/5",
         className,
       )}
     >
@@ -47,7 +47,7 @@ export function LanguageSwitch({ light = false, block = false, className }: Lang
             className={cn(
               "focus-ring relative z-[1] font-bold transition-colors",
               block ? "flex-1 rounded-xl py-3 text-sm" : "rounded-full px-4 py-1.5 text-xs",
-              active ? "text-white" : light || block ? "text-[#1F1F1F]" : "text-white",
+              active ? "text-white" : light ? "text-[#1F1F1F]" : "text-white",
             )}
           >
             {option.label}
