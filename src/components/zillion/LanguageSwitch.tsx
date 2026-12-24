@@ -23,17 +23,17 @@ export function LanguageSwitch({ light = false, block = false, className }: Lang
       dir="ltr"
       className={cn(
         "relative inline-flex rounded-full border p-1 backdrop-blur-md",
-        block ? "w-full bg-slate-100/80 border-white p-1.5 rounded-2xl" : light ? "border-black/5 bg-white" : "border-white/30 bg-white/5",
+        block ? "w-full rounded-2xl border-[rgba(160,175,255,0.18)] bg-white/5 p-1.5" : light ? "border-black/5 bg-white" : "border-white/30 bg-white/5",
         className,
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "bg-gradient-5 absolute top-1 bottom-1 w-[calc(50%-4px)] transition-[left] duration-300 ease-out",
+          "absolute top-1 bottom-1 w-[calc(50%-4px)] transition-[left] duration-300 ease-out",
           block ? "top-1.5 bottom-1.5 w-[calc(50%-6px)] rounded-xl" : "rounded-full",
         )}
-        style={{ left: index === 0 ? (block ? 6 : 4) : "50%" }}
+        style={{ left: index === 0 ? (block ? 6 : 4) : "50%", background: "linear-gradient(135deg, #6c7cff, #9b8cff)" }}
       />
       {options.map((option) => {
         const active = option.value === lang;
@@ -47,7 +47,7 @@ export function LanguageSwitch({ light = false, block = false, className }: Lang
             className={cn(
               "focus-ring relative z-[1] font-bold transition-colors",
               block ? "flex-1 rounded-xl py-3 text-sm" : "rounded-full px-4 py-1.5 text-xs",
-              active ? "text-white" : light || block ? "text-[#1F1F1F]" : "text-white",
+              active ? "text-white" : light ? "text-[#1F1F1F]" : "text-white",
             )}
           >
             {option.label}

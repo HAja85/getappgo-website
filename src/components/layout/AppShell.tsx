@@ -7,6 +7,20 @@ import { FloatingUi } from "@/components/zillion/FloatingUi";
 import { useCopy } from "@/i18n/LanguageProvider";
 import { scrollToId } from "@/lib/scroll-to";
 
+const COMPANY_PATHS = new Set([
+  "/company/story",
+  "/company/office",
+  "/leadership",
+  "/about",
+  "/contact",
+  "/company/partner",
+  "/company/investor",
+]);
+
+function isCompanyPath(pathname: string): boolean {
+  return COMPANY_PATHS.has(pathname);
+}
+
 export function AppShell() {
   const location = useLocation();
   const copy = useCopy();
@@ -29,7 +43,7 @@ export function AppShell() {
         {copy.nav.skip}
       </a>
       <FloatingNav />
-      <main id="main">
+      <main id="main" className={isCompanyPath(location.pathname) ? "uat-company" : undefined}>
         <Outlet />
       </main>
       <Footer />
