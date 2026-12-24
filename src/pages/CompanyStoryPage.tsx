@@ -10,7 +10,7 @@ export function CompanyStoryPage() {
   return (
     <>
       <Seo path="/company/story" title={page.seoTitle} description={page.seoDescription} />
-      <PageHero badge={page.hero.badge} badgeIcon="building" title={page.hero.title} accent={page.hero.accent} body={page.hero.body} compact center />
+      <PageHero badge={page.hero.badge} badgeIcon="building" title={page.hero.title} accent={page.hero.accent} body={page.hero.body} compact center sentence />
       <section className="bg-white py-20">
         <div className="cs-container max-w-3xl">
           <h2 className="font-heading text-3xl font-bold text-slate-900">{page.problemTitle}</h2>

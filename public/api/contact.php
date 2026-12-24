@@ -938,6 +938,9 @@ function zillion_intent($value): ?string
     if ($value === 'demo' || $value === 'expert') {
         return $value;
     }
+    if ($value === 'partner' || $value === 'investor') {
+        return 'expert';
+    }
 
     return null;
 }

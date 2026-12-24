@@ -276,6 +276,17 @@ html[dir="rtl"] .text-gradient-hero {
   outline-offset: 3px;
 }
 
+/* Company page bodies match the UAT site; header chrome stays on the Alexi theme. */
+.uat-company .btn-primary {
+  background-image: linear-gradient(90deg, #505fd0 16%, #ca51aa 75.48%);
+  box-shadow: 0 0 40px #18279340;
+}
+.uat-company .btn-primary:hover {
+  transform: scale(1.05);
+  background-image: linear-gradient(90deg, #505fd0 16%, #ca51aa 75.48%);
+  box-shadow: 0 0 40px #18279366;
+}
+
 /* ---------- surfaces ---------- */
 .glass {
   border: 1px solid rgba(18, 18, 18, 0.1);

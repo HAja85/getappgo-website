@@ -24,7 +24,7 @@ export function InvestorPage() {
         <div className="cs-container mt-12 text-center">
           <button
             type="button"
-            onClick={() => openDemo({ intent: "expert", productSlug: "investor" })}
+            onClick={() => openDemo({ intent: "investor", productSlug: "investor" })}
             className="btn-primary px-6 py-3 text-sm"
           >
             {page.connect}
