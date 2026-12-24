@@ -1,0 +1,167 @@
+/* DTaaS page, restyled to the Alexi #product section: navy ground, dark cards, muted body, periwinkle accent. */
+
+.dtaas-theme {
+  background: var(--ax-bg);
+  color: var(--ax-text);
+}
+
+.dtaas-theme .dtaas-hero {
+  min-height: 100svh;
+}
+
+.dtaas-theme section {
+  background: var(--ax-bg) !important;
+  color: var(--ax-text);
+}
+
+.dtaas-theme .heading,
+.dtaas-theme .heading2,
+.dtaas-theme .heading4,
+.dtaas-theme .font-heading,
+.dtaas-theme h1,
+.dtaas-theme h2,
+.dtaas-theme h3 {
+  font-family: var(--ax-display);
+  color: #fff !important;
+}
+
+.dtaas-theme .text-slate-500,
+.dtaas-theme .text-slate-600,
+.dtaas-theme .text-slate-700,
+.dtaas-theme .text-slate-800,
+.dtaas-theme .text-slate-900,
+.dtaas-theme .text-black,
+.dtaas-theme .text-black\/40,
+.dtaas-theme .text-black\/55,
+.dtaas-theme .text-\[\#1F1F1F\],
+.dtaas-theme .text-\[\#0F172A\],
+.dtaas-theme .text-white\/70,
+.dtaas-theme .text-white\/85 {
+  color: var(--ax-muted) !important;
+}
+
+.dtaas-theme .text-\[\#182793\],
+.dtaas-theme .text-blue-600,
+.dtaas-theme a.text-\[\#182793\] {
+  color: #b6bdff !important;
+}
+
+.dtaas-theme .text-gradient-4,
+.dtaas-theme .text-gradient-1 {
+  background-image: linear-gradient(120deg, #fff 10%, #b6bdff 60%, #9b8cff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+.dtaas-theme .bg-white,
+.dtaas-theme .bg-white\/40,
+.dtaas-theme .bg-white\/60,
+.dtaas-theme .bg-slate-50,
+.dtaas-theme .bg-\[\#F0F2F8\],
+.dtaas-theme .bg-\[\#020617\] {
+  background: var(--ax-card) !important;
+}
+
+.dtaas-theme .border-slate-100,
+.dtaas-theme .border-slate-200,
+.dtaas-theme .border-gray-100,
+.dtaas-theme .border-gray-200,
+.dtaas-theme .ring-slate-100,
+.dtaas-theme .border-white\/10 {
+  border-color: var(--ax-line) !important;
+}
+
+.dtaas-theme .shadow-lg,
+.dtaas-theme .shadow-md,
+.dtaas-theme .shadow-xl {
+  box-shadow: none;
+}
+
+.dtaas-theme .rounded-2xl,
+.dtaas-theme .rounded-3xl,
+.dtaas-theme .rounded-xl {
+  border-color: var(--ax-line);
+}
+
+.dtaas-theme input,
+.dtaas-theme textarea {
+  color: var(--ax-text);
+}
+
+.dtaas-theme input::placeholder,
+.dtaas-theme textarea::placeholder {
+  color: var(--ax-muted);
+}
+
+.dtaas-theme .btn-primary {
+  background-image: linear-gradient(135deg, var(--ax-accent), var(--ax-accent2));
+  box-shadow: 0 10px 34px -10px rgba(108, 124, 255, 0.75);
+}
+
+.dtaas-theme .btn-primary:hover {
+  background-image: linear-gradient(135deg, #7d8cff, #a99cff);
+  box-shadow: 0 14px 40px -8px rgba(108, 124, 255, 0.95);
+}
+
+.dtaas-theme .blob,
+.dtaas-theme .wave-pattern {
+  opacity: 0.18;
+  filter: blur(80px);
+}
+
+.dtaas-theme .bg-gradient-to-br.from-\[\#9fb4ff\]\/45 {
+  background: transparent;
+}
+
+.dtaas-theme li.rounded-2xl,
+.dtaas-theme article.rounded-3xl,
+.dtaas-theme a.rounded-xl {
+  background: var(--ax-card);
+  border: 1px solid var(--ax-line);
+}
+
+.dtaas-theme .from-\[\#eef2ff\] {
+  background-image: none;
+  background: rgba(108, 124, 255, 0.16);
+  color: #b6bdff;
+}
+
+.dtaas-theme .bg-green-100\/60,
+.dtaas-theme .bg-pink-100\/60,
+.dtaas-theme .bg-violet-100\/60 {
+  background: rgba(108, 124, 255, 0.18) !important;
+}
+
+.dtaas-theme .bg-gradient-to-br {
+  background-image: linear-gradient(135deg, #1a2350, #121a36) !important;
+}
+
+.dtaas-theme .text-blue-700,
+.dtaas-theme .text-blue-800,
+.dtaas-theme .text-violet-700,
+.dtaas-theme .text-slate-800,
+.dtaas-theme .text-slate-900 {
+  color: #eef1fb !important;
+}
+
+.dtaas-theme .text-slate-400 {
+  color: #9aa5c9 !important;
+}
+
+.dtaas-theme .bg-blue-600,
+.dtaas-theme .bg-\[\#22C55E\],
+.dtaas-theme .bg-\[\#8B5CF6\],
+.dtaas-theme .bg-\[\#2563EB\] {
+  background: linear-gradient(135deg, #6c7cff, #9b8cff) !important;
+  color: #fff !important;
+}
+
+.dtaas-theme .border-white {
+  border-color: rgba(160, 175, 255, 0.14) !important;
+}
+
+.dtaas-theme .bg-slate-300,
+.dtaas-theme .bg-\[\#182793\] {
+  background: #6c7cff !important;
+}

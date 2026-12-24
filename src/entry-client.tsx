@@ -7,6 +7,7 @@ import { App } from "@/App";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import "@/fonts";
 import "@/styles/index.css";
+import "@/styles/alexi.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Root element missing");

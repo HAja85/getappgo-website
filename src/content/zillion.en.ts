@@ -1,4 +1,5 @@
 import type { IconName } from "@/components/zillion/Icon";
+import { portalEn } from "./portal-pages";
 
 export type LinkItem = { label: string; href: string };
 export type ServiceLineId = "software" | "ai" | "hardware";
@@ -56,6 +57,7 @@ const en = {
     pricing: "Alexi - Pricing and ROI",
     dtaas: "DTaaS Solutions",
     company: "Company",
+    ourCompany: "Our Company",
     bookDemo: "Book a Demo",
     alexiMenu: [
       { label: "AI Call Center", href: "/#product" },
@@ -66,9 +68,13 @@ const en = {
       { label: "Why Alexi: Competitive Edge", href: "/#why-alexi" },
     ],
     companyMenu: [
+      { label: "Company Story", href: "/company/story" },
+      { label: "Office Location", href: "/company/office" },
+      { label: "Leadership Team", href: "/leadership" },
       { label: "About Us", href: "/about" },
-      { label: "Leadership", href: "/leadership" },
-      { label: "Contact", href: "/contact" },
+      { label: "Connect With Us", href: "/contact" },
+      { label: "Become a Partner", href: "/company/partner" },
+      { label: "Become an Investor", href: "/company/investor" },
     ],
     about: "About Us",
     services: "Services",
@@ -611,6 +617,10 @@ const en = {
     ctaBand: { title: "Work With Our Leadership Team", body: "Talk to us about your business goals and we'll show you where to start." },
   },
   servicePages: {} as Record<string, ServicePage>,
+  storyPage: portalEn.storyPage,
+  officePage: portalEn.officePage,
+  partnerPage: portalEn.partnerPage,
+  investorPage: portalEn.investorPage,
 };
 
 en.servicePages = {

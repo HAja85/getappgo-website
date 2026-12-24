@@ -1,5 +1,6 @@
 import type { ZillionCopy } from "./zillion.en";
 import en from "./zillion.en";
+import { portalAr } from "./portal-pages";
 
 const ar: ZillionCopy = {
   meta: {
@@ -13,6 +14,7 @@ const ar: ZillionCopy = {
     pricing: "أليكسي - التسعير والعائد",
     dtaas: "حلول DTaaS",
     company: "الشركة",
+    ourCompany: "شركتنا",
     bookDemo: "احجز عرضًا",
     alexiMenu: [
       { label: "مركز الاتصال الذكي", href: "/#product" },
@@ -23,9 +25,13 @@ const ar: ZillionCopy = {
       { label: "لماذا أليكسي: الميزة التنافسية", href: "/#why-alexi" },
     ],
     companyMenu: [
+      { label: "قصة الشركة", href: "/company/story" },
+      { label: "موقع المكتب", href: "/company/office" },
+      { label: "فريق القيادة", href: "/leadership" },
       { label: "من نحن", href: "/about" },
-      { label: "القيادة", href: "/leadership" },
-      { label: "تواصل", href: "/contact" },
+      { label: "تواصل معنا", href: "/contact" },
+      { label: "كن شريكًا", href: "/company/partner" },
+      { label: "كن مستثمرًا", href: "/company/investor" },
     ],
     about: "من نحن",
     services: "الخدمات",
@@ -647,6 +653,10 @@ const ar: ZillionCopy = {
       cta: { title: "جاهز للبدء؟", body: "شاركنا عدد المستخدمين والمواقع والمعدات التي تحتاجها وسيعد فريقنا عرض سعر.", primary: "اطلب عرض سعر", secondary: "تواصل معنا" },
     },
   },
+  storyPage: portalAr.storyPage,
+  officePage: portalAr.officePage,
+  partnerPage: portalAr.partnerPage,
+  investorPage: portalAr.investorPage,
 };
 
 export default ar;

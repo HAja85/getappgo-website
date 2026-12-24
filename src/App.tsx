@@ -17,6 +17,10 @@ import { ServicePage } from "@/pages/ServicePage";
 import { VoiceAgentsPage } from "@/pages/VoiceAgentsPage";
 import { PackagesPage } from "@/pages/PackagesPage";
 import { LeadershipPage } from "@/pages/LeadershipPage";
+import { CompanyStoryPage } from "@/pages/CompanyStoryPage";
+import { OfficePage } from "@/pages/OfficePage";
+import { PartnerPage } from "@/pages/PartnerPage";
+import { InvestorPage } from "@/pages/InvestorPage";
 
 export function App() {
   return (
@@ -30,6 +34,10 @@ export function App() {
         <Route path="/ai-voice-agents" element={<VoiceAgentsPage />} />
         <Route path="/packages" element={<PackagesPage />} />
         <Route path="/leadership" element={<LeadershipPage />} />
+        <Route path="/company/story" element={<CompanyStoryPage />} />
+        <Route path="/company/office" element={<OfficePage />} />
+        <Route path="/company/partner" element={<PartnerPage />} />
+        <Route path="/company/investor" element={<InvestorPage />} />
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/products/:slug" element={<ProductDetailsPage />} />
         <Route path="/solutions" element={<SolutionsPage />} />

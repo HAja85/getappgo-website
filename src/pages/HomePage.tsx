@@ -7,25 +7,24 @@ import { AutomationSimulator } from "@/components/home/AutomationSimulator";
 import { HardwareSourcing } from "@/components/home/HardwareSourcing";
 import { PoweredByAi } from "@/components/home/PoweredByAi";
 import { useCopy } from "@/i18n/LanguageProvider";
+import "@/styles/alexi.css";
+import "@/styles/dtaas.css";
 
 /**
- * Section order follows the reference homepage:
- * hero → our model → packages built around outcomes → core service carousel → live simulator →
- * direct sourcing tiles → powered-by-AI horizontal track → footer.
- * (Awards and Insights were removed by request.)
+ * DTaaS Solutions. Same section order as before, restyled to the Alexi product theme.
  */
 export function HomePage() {
   const copy = useCopy();
   return (
-    <>
+    <div className="alexi dtaas-theme">
       <Seo path="/dtaas" title="DTaaS Solutions" description={copy.meta.homeDescription} />
       <HomeHero />
-      <OurModel overlap />
+      <OurModel />
       <OutcomePackages />
       <SoftwareCarousel />
       <AutomationSimulator />
       <HardwareSourcing />
       <PoweredByAi />
-    </>
+    </div>
   );
 }

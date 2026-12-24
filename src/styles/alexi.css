@@ -1,5 +1,5 @@
-/* Alexi AI Front Desk. Scoped to the product pages so DTaaS keeps the current site theme. */
-.alexi {
+/* Alexi AI Front Desk. Product pages, DTaaS, footer, and Let’s Connect share this theme. */
+:root {
   --ax-bg: #0a0f1f;
   --ax-bg2: #0f1630;
   --ax-card: #121a36;
@@ -12,6 +12,9 @@
   --ax-ok: #5fe3b0;
   --ax-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --ax-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.alexi {
   background: var(--ax-bg);
   color: var(--ax-text);
   font: 400 17px/1.6 var(--ax-body);
