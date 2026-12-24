@@ -39,23 +39,29 @@ export function DemoDialog() {
     });
   }, [open, productSlug]);
 
+  const isConnect = intent === "expert";
   const copy = useMemo(
     () =>
-      intent === "expert"
+      isConnect
         ? { title: site.demo.expertTitle, subtitle: site.demo.expertSubtitle, kicker: "Talk to an expert" }
         : { title: site.demo.title, subtitle: site.demo.subtitle, kicker: "Book a Demo" },
-    [intent, site.demo],
+    [isConnect, site.demo],
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = demoRequestSchema.safeParse({ ...form, intent });
+    const parsed = demoRequestSchema.safeParse({
+      ...form,
+      intent,
+      productSlug: isConnect ? form.productSlug || productSlug || "general" : form.productSlug,
+    });
     if (!parsed.success) {
       const next: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
         const key = String(issue.path[0] ?? "form");
         if (!next[key]) next[key] = issue.message;
       }
+      if (isConnect && next.phone) next.phone = "Please enter a phone number.";
       setErrors(next);
       return;
     }
@@ -87,7 +93,11 @@ export function DemoDialog() {
                 <strong className="lead-dialog-copy">{copy.subtitle}</strong>
               </Dialog.Description>
             </div>
-            <p className="lead-dialog-note">Share your details and a specialist will follow up by email or WhatsApp.</p>
+            <p className="lead-dialog-note">
+              {isConnect
+                ? "Share your details and a specialist will follow up by email."
+                : "Share your details and a specialist will follow up by email or WhatsApp."}
+            </p>
           </aside>
           <div className="dq-main">
             <div className="dq-top">
@@ -144,7 +154,7 @@ export function DemoDialog() {
                       aria-invalid={errors.email ? true : undefined}
                     />
                   </Field>
-                  <Field label="Phone / WhatsApp" error={errors.phone}>
+                  <Field label={isConnect ? "Phone" : "Phone / WhatsApp"} error={errors.phone}>
                     <input
                       value={form.phone}
                       onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))}
@@ -153,40 +163,42 @@ export function DemoDialog() {
                     />
                   </Field>
                 </div>
-                <Field label="Product" error={errors.productSlug}>
-                  <Select.Root
-                    value={form.productSlug || undefined}
-                    onValueChange={(value) => setForm((current) => ({ ...current, productSlug: value }))}
-                  >
-                    <Select.Trigger className="lead-select" aria-invalid={errors.productSlug ? true : undefined}>
-                      <Select.Value placeholder="Select a product" />
-                    </Select.Trigger>
-                    <Select.Portal>
-                      <Select.Content position="popper" sideOffset={6} className="lead-select-menu">
-                        <Select.Viewport className="p-2">
-                          <p className="lead-select-label">Service lines</p>
-                          {serviceOptions.map((option) => (
-                            <Select.Item key={option.slug} value={option.slug} className="lead-select-item">
-                              <Select.ItemText>{option.name}</Select.ItemText>
-                            </Select.Item>
-                          ))}
-                          <p className="lead-select-label">AI Voice Agents</p>
-                          {agents.map((agent) => (
-                            <Select.Item key={agent.slug} value={agent.slug} className="lead-select-item">
-                              <Select.ItemText>{agent.name}</Select.ItemText>
-                            </Select.Item>
-                          ))}
-                          <p className="lead-select-label">Applications</p>
-                          {products.map((product) => (
-                            <Select.Item key={product.slug} value={product.slug} className="lead-select-item">
-                              <Select.ItemText>{product.name}</Select.ItemText>
-                            </Select.Item>
-                          ))}
-                        </Select.Viewport>
-                      </Select.Content>
-                    </Select.Portal>
-                  </Select.Root>
-                </Field>
+                {isConnect ? null : (
+                  <Field label="Product" error={errors.productSlug}>
+                    <Select.Root
+                      value={form.productSlug || undefined}
+                      onValueChange={(value) => setForm((current) => ({ ...current, productSlug: value }))}
+                    >
+                      <Select.Trigger className="lead-select" aria-invalid={errors.productSlug ? true : undefined}>
+                        <Select.Value placeholder="Select a product" />
+                      </Select.Trigger>
+                      <Select.Portal>
+                        <Select.Content position="popper" sideOffset={6} className="lead-select-menu">
+                          <Select.Viewport className="p-2">
+                            <p className="lead-select-label">Service lines</p>
+                            {serviceOptions.map((option) => (
+                              <Select.Item key={option.slug} value={option.slug} className="lead-select-item">
+                                <Select.ItemText>{option.name}</Select.ItemText>
+                              </Select.Item>
+                            ))}
+                            <p className="lead-select-label">AI Voice Agents</p>
+                            {agents.map((agent) => (
+                              <Select.Item key={agent.slug} value={agent.slug} className="lead-select-item">
+                                <Select.ItemText>{agent.name}</Select.ItemText>
+                              </Select.Item>
+                            ))}
+                            <p className="lead-select-label">Applications</p>
+                            {products.map((product) => (
+                              <Select.Item key={product.slug} value={product.slug} className="lead-select-item">
+                                <Select.ItemText>{product.name}</Select.ItemText>
+                              </Select.Item>
+                            ))}
+                          </Select.Viewport>
+                        </Select.Content>
+                      </Select.Portal>
+                    </Select.Root>
+                  </Field>
+                )}
                 <Field label="Message" error={errors.message}>
                   <textarea
                     rows={4}
@@ -197,18 +209,22 @@ export function DemoDialog() {
                 </Field>
                 {status === "error" ? (
                   <p className="dq-error" role="alert">
-                    Unable to send your request. Please try WhatsApp or email.
+                    {isConnect
+                      ? "Unable to send your request. Please try email."
+                      : "Unable to send your request. Please try WhatsApp or email."}
                   </p>
                 ) : null}
-                <div className="dq-actions">
-                  <a
-                    className="dq-back lead-whatsapp"
-                    href={buildWhatsAppUrl(form.productSlug || productSlug)}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    WhatsApp an expert
-                  </a>
+                <div className={isConnect ? "dq-actions lead-actions-end" : "dq-actions"}>
+                  {isConnect ? null : (
+                    <a
+                      className="dq-back lead-whatsapp"
+                      href={buildWhatsAppUrl(form.productSlug || productSlug)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      WhatsApp an expert
+                    </a>
+                  )}
                   <button type="submit" className="dq-next" disabled={status === "submitting"}>
                     {status === "submitting" ? "Sending…" : copy.title}
                   </button>

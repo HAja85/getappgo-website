@@ -69,7 +69,7 @@
     "title": "Request a demo",
     "subtitle": "Tell us about your operation. We'll follow up with the right product specialist.",
     "expertTitle": "Talk to an expert",
-    "expertSubtitle": "Share a little context and we'll connect you with a specialist — by email or WhatsApp.",
+    "expertSubtitle": "Share a little context and we'll connect you with a specialist by email.",
     "successTitle": "Request received",
     "successBody": "Thank you. A specialist will contact you shortly.",
     "submitMode": "endpoint"

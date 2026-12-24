@@ -580,6 +580,7 @@
   justify-content: center;
   text-decoration: none;
 }
+.lead-actions-end { justify-content: flex-end; }
 .lead-field-error { font-size: 12px; font-weight: 500; color: #9b2c2c; }
 .dq-done .dq-next { align-self: flex-start; }
 
