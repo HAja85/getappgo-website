@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Seo } from "@/components/seo/Seo";
 import { readHoneypot, submitDemoRequest } from "@/lib/leads/submit";
@@ -108,27 +108,105 @@ const WHY_ALEXI = [
 
 const emptyLead = { name: "", company: "", email: "", phone: "", intent: "demo" as "demo" | "expert", message: "" };
 
+const PRODUCT_VIDEO_SIDEBAR = {
+  title: "One AI Call Center. Every conversation covered.",
+  body: "Replace missed calls, voicemail and hold queues with an AI Call Center that talks like your best team member and works every hour of the day.",
+  points: [
+    "Answers instantly, at any volume",
+    "Outbound campaigns and smart routing",
+    "Warm handoff with transcript and summary",
+  ],
+} as const;
+
+function DriveVideoFrame() {
+  return (
+    <iframe
+      title="Alexi AI Call Center video"
+      src={DRIVE_PREVIEW}
+      allow="autoplay; encrypted-media"
+      referrerPolicy="no-referrer"
+      sandbox="allow-scripts allow-same-origin allow-presentation"
+    />
+  );
+}
+
 function ProductVideo() {
   const [play, setPlay] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [expanded]);
+
+  const showTheater = expanded && play;
 
   return (
-    <div className="ax-video">
-      {play ? (
-        <iframe
-          title="Alexi AI Call Center video"
-          src={DRIVE_PREVIEW}
-          allow="autoplay; encrypted-media; fullscreen"
-          allowFullScreen
-        />
-      ) : (
-        <button type="button" className="ax-video-play" onClick={() => setPlay(true)}>
-          <span className="ax-video-icon" aria-hidden="true">
-            ▶
-          </span>
-          <span>Play video</span>
-        </button>
-      )}
+    <div
+      className={`ax-video-stage${showTheater ? " ax-video-stage--expanded" : ""}`}
+      role={showTheater ? "dialog" : undefined}
+      aria-modal={showTheater ? true : undefined}
+      aria-label={showTheater ? "Video player" : undefined}
+    >
+      <div className="ax-video-theater-grid">
+        <div className={`ax-video${play ? " ax-video--playing" : ""}`}>
+          {play ? (
+            <>
+              <DriveVideoFrame />
+              <PlayInPageHint />
+              <button
+                type="button"
+                className="ax-video-tool ax-video-tool-enlarge"
+                aria-expanded={expanded}
+                aria-label={expanded ? "Exit enlarged video" : "Enlarge video"}
+                onClick={() => setExpanded((current) => !current)}
+              >
+                {expanded ? "Shrink" : "Enlarge"}
+              </button>
+            </>
+          ) : (
+            <button type="button" className="ax-video-play" onClick={() => setPlay(true)}>
+              <span className="ax-video-icon" aria-hidden="true">
+                ▶
+              </span>
+              <span>Play video</span>
+            </button>
+          )}
+        </div>
+        {showTheater ? (
+          <aside className="ax-video-theater-side">
+            <p className="ax-k">Product overview</p>
+            <h2>{PRODUCT_VIDEO_SIDEBAR.title}</h2>
+            <p>{PRODUCT_VIDEO_SIDEBAR.body}</p>
+            <ul>
+              {PRODUCT_VIDEO_SIDEBAR.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+            <a className="ax-btn" href="#product" onClick={() => setExpanded(false)}>
+              Explore features
+            </a>
+          </aside>
+        ) : null}
+      </div>
     </div>
+  );
+}
+
+function PlayInPageHint() {
+  return (
+    <p className="ax-video-hint" aria-live="polite">
+      Plays here — does not open Google Drive
+    </p>
   );
 }
 
