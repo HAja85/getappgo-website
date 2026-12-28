@@ -2,6 +2,7 @@ import { Seo } from "@/components/seo/Seo";
 import { HomeHero } from "@/components/home/HomeHero";
 import { OurModel } from "@/components/home/OurModel";
 import { OutcomePackages } from "@/components/home/OutcomePackages";
+import { SoftwareServices } from "@/components/home/SoftwareServices";
 import { AutomationSimulator } from "@/components/home/AutomationSimulator";
 import { PoweredByAi } from "@/components/home/PoweredByAi";
 import { useCopy } from "@/i18n/LanguageProvider";
@@ -19,6 +20,7 @@ export function HomePage() {
       <HomeHero />
       <OurModel />
       <OutcomePackages />
+      <SoftwareServices />
       <AutomationSimulator />
       <PoweredByAi />
     </div>
