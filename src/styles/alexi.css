@@ -99,7 +99,7 @@
   opacity: 0.5;
   pointer-events: none;
 }
-.ax-hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 35fr) minmax(0, 65fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.ax-hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
 .alexi h2 em { font-style: normal; }
 .alexi h1.ax-hero-points {
   display: flex;
