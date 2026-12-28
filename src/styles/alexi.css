@@ -742,7 +742,8 @@
 }
 @media (max-width: 640px) {
   .alexi { font-size: 16px; }
-  .ax-product-points { flex-wrap: wrap; white-space: normal; row-gap: 6px; }
+  .ax-product-points { flex-wrap: nowrap; white-space: nowrap; font-size: clamp(0.92rem, 4.1vw, 1.15rem); }
+  .ax-product-points span + span::before { margin: 0 6px; }
   .ax-video { border-radius: 18px; }
   .ax-video-icon { width: 64px; height: 64px; }
   .ax-cards,
