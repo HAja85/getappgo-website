@@ -479,10 +479,12 @@
 .ax-dialog { width: 100%; max-width: 560px; max-height: 100%; overflow-y: auto; border-radius: 32px; }
 .dq {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: stretch;
   width: min(1120px, 100%);
-  height: min(860px, calc(100vh - 32px));
+  height: min(860px, calc(100dvh - 32px));
+  max-height: min(860px, calc(100dvh - 32px));
+  min-height: 0;
   overflow: hidden;
   border-radius: 16px;
   background: #f6f6fb;
@@ -498,7 +500,7 @@
 .dq h2 { margin: 0; font-size: 28px; }
 .alexi .dq h3,
 .dq h3 { margin: 0; font-size: 32px; }
-.dq-side { flex: 1 1 280px; max-width: 100%; box-sizing: border-box; padding: 32px 28px; display: flex; flex-direction: column; gap: 24px; background: #10152f; color: #fff; overflow: auto; }
+.dq-side { flex: 0 1 280px; max-width: 100%; max-height: 100%; min-height: 0; box-sizing: border-box; padding: 32px 28px; display: flex; flex-direction: column; gap: 24px; background: #10152f; color: #fff; overflow: auto; }
 .dq-kicker { font-size: 13px; color: #b4b9e0; }
 .dq-saving { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 14px; background: #1d2450; font-size: 14px; color: #d5d8f2; }
 .dq-saving div:first-child { color: #b4b9e0; font-size: 13px; }
@@ -508,7 +510,7 @@
 .dq-nav button[aria-current="step"] { background: #2a3270; color: #fff; }
 .dq-badge { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: #252c5c; color: #fff; font-size: 13px; font-weight: 600; flex: none; }
 .dq-nav button[aria-current="step"] .dq-badge { background: #5b57e0; }
-.dq-main { flex: 999 1 560px; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.dq-main { flex: 1 1 560px; min-width: 0; min-height: 0; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 .dq-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 48px; border-bottom: 1px solid #e2e2ee; background: #fff; }
 .dq-progress { display: flex; flex-direction: column; gap: 8px; flex: 1 1 220px; max-width: 360px; font-size: 14px; color: #52566f; }
 .dq-bar { height: 6px; border-radius: 3px; background: #e4e4f2; }
@@ -524,7 +526,7 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 820px;
-  padding: 40px 48px 16px;
+  padding: 40px 48px 24px;
   display: flex;
   flex-direction: column;
   gap: 32px;
