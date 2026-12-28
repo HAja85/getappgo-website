@@ -8,10 +8,16 @@ import {
 export function getPrerenderRoutes(): string[] {
   return [
     "/",
+    "/alexi/pricing",
+    "/dtaas",
     ...serviceSlugs.map((slug) => `/services/${slug}`),
     "/ai-voice-agents",
     "/packages",
     "/leadership",
+    "/company/story",
+    "/company/office",
+    "/company/partner",
+    "/company/investor",
     "/products",
     ...getProducts().map((product) => `/products/${product.slug}`),
     "/solutions",

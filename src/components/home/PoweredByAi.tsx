@@ -7,9 +7,9 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/cn";
 
 const ACCENTS = {
-  green: { text: "text-[#22C55E]", dot: "bg-[#22C55E]", button: "bg-[#22C55E] text-black", bar: "bg-[#22C55E]" },
-  violet: { text: "text-[#8B5CF6]", dot: "bg-[#8B5CF6]", button: "bg-[#8B5CF6] text-white", bar: "bg-[#8B5CF6]" },
-  blue: { text: "text-[#2563EB]", dot: "bg-[#2563EB]", button: "bg-[#2563EB] text-white", bar: "bg-[#2563EB]" },
+  green: { text: "text-[#22C55E]", dot: "bg-[#22C55E]", button: "ax-btn ax-btn-primary", bar: "bg-[#6c7cff]" },
+  violet: { text: "text-[#8B5CF6]", dot: "bg-[#8B5CF6]", button: "ax-btn ax-btn-primary", bar: "bg-[#6c7cff]" },
+  blue: { text: "text-[#2563EB]", dot: "bg-[#2563EB]", button: "ax-btn ax-btn-primary", bar: "bg-[#6c7cff]" },
 } as const;
 
 const ILLUSTRATIONS = [ChatIllustration, HubIllustration, FlowIllustration];
@@ -74,7 +74,7 @@ export function PoweredByAi() {
             <Link
               to={slide.href}
               className={cn(
-                "focus-ring mt-8 inline-flex items-center gap-3 rounded-full px-8 py-4 text-xs font-bold tracking-widest uppercase shadow-lg transition-transform hover:scale-105",
+                "focus-ring mt-8",
                 accent.button,
               )}
             >

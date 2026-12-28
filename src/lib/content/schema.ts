@@ -390,8 +390,8 @@ export const demoRequestSchema = z.object({
   name: z.string().min(2, "Please enter your name."),
   company: z.string().min(2, "Please enter your company."),
   email: z.email("Please enter a work email."),
-  phone: z.string().min(6, "Please enter a phone or WhatsApp number."),
+  phone: z.string().min(6, "Please enter a phone number."),
   productSlug: z.string().min(1, "Please select a product."),
   message: z.string().min(8, "Please add a short message."),
-  intent: z.enum(["demo", "expert"]),
+  intent: z.enum(["demo", "expert", "partner", "investor"]),
 });

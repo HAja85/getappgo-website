@@ -92,6 +92,12 @@ SMTP_USER=info@zillionxai.com
 SMTP_PASS=replace-with-mailbox-password
 SMTP_TO=services@zillionxai.com
 SMTP_FROM=info@zillionxai.com
+# Optional. Discovery questionnaire inbox. Leave unset to use SMTP_TO.
+# SMTP_DISCOVERY_TO=
+# Optional. Comma-separated copies. Leave unset to send no copies.
+# SMTP_BCC=
+# Optional. Copies for the discovery questionnaire only. Leave unset to use SMTP_BCC.
+# SMTP_DISCOVERY_BCC=
 ```
 
 | Key | Role |
@@ -100,8 +106,11 @@ SMTP_FROM=info@zillionxai.com
 | `SMTP_PORT` | `465` for implicit SSL. The script uses SSL on 465 and STARTTLS on any other port (such as 587). |
 | `SMTP_USER` | Full mailbox address used to authenticate. |
 | `SMTP_PASS` | Mailbox password. This is the only secret. It never goes in the site, the log, or the JSON response. |
-| `SMTP_TO` | Inbox that receives the lead. Suggested destination: `services@zillionxai.com`. |
+| `SMTP_TO` | Inbox for the contact form and demo requests. Also used for the discovery questionnaire when `SMTP_DISCOVERY_TO` is unset. Change this in `.env` when the mailbox changes. The site code does not contain a fixed recipient. |
 | `SMTP_FROM` | Envelope and From address. On GoDaddy this should be the same mailbox as `SMTP_USER`, otherwise the server often rejects the message. The visitor's address is set as Reply-To. |
+| `SMTP_DISCOVERY_TO` | Optional inbox for the pricing-page discovery questionnaire. |
+| `SMTP_BCC` | Optional comma-separated copies for contact and demo mail. |
+| `SMTP_DISCOVERY_BCC` | Optional copies for the discovery questionnaire. If this line is omitted, `SMTP_BCC` is used. If the line is present and empty, the questionnaire is sent with no copies. |
 
 The React app does not read this file. Vite only exposes variables whose names start with `VITE_`, and these names do not.
 

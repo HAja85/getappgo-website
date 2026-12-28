@@ -20,7 +20,7 @@ export function ChatIllustration() {
       </div>
       <div className="w-full max-w-[270px] overflow-hidden rounded-[28px] border-4 border-slate-900/90 bg-white shadow-2xl md:ms-24">
         <div className="flex items-center gap-2 bg-[#14532d] px-4 py-3 text-white">
-          <img src="/images/zillion/mark.svg" alt="" width={28} height={28} className="h-7 w-7 rounded-full bg-white p-1" />
+          <img src="/images/brand/zillionxai-mark.png" alt="" width={28} height={28} className="h-7 w-7 rounded-full bg-white p-1" />
           <div className="leading-tight">
             <p className="text-xs font-bold">{illus.chatTitle}</p>
             <p className="text-[10px] text-green-200">● {illus.chatStatus}</p>
@@ -68,7 +68,7 @@ export function HubIllustration() {
           })}
         </svg>
         <div className="absolute top-1/2 left-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-[#8B5CF6] to-[#505FD0] text-white shadow-xl">
-          <img src="/images/zillion/mark.svg" alt="" width={36} height={36} className="h-9 w-9 rounded-lg bg-white p-1" />
+          <img src="/images/brand/zillionxai-mark.png" alt="" width={36} height={36} className="h-9 w-9 rounded-lg bg-white p-1" />
           <span className="mt-1 text-[11px] font-bold">{illus.hub}</span>
         </div>
         {nodes.map((label, i) => {

@@ -1,7 +1,9 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useDemo } from "@/components/contact/DemoProvider";
 import { Icon } from "@/components/zillion/Icon";
 import { useCopy } from "@/i18n/LanguageProvider";
+
+const COMPANY_PATHS = new Set(["/company/story", "/leadership", "/about"]);
 
 type CtaBandProps = {
   title: string;
@@ -15,6 +17,7 @@ type CtaBandProps = {
 export function CtaBand({ title, body, primary, secondary, productSlug }: CtaBandProps) {
   const copy = useCopy();
   const { openDemo } = useDemo();
+  const companyPage = COMPANY_PATHS.has(useLocation().pathname);
   return (
     <section className="bg-gradient-1 relative overflow-hidden py-20 text-white">
       <span aria-hidden="true" className="absolute top-10 left-[5%] text-6xl text-white/15">✦</span>
@@ -26,7 +29,11 @@ export function CtaBand({ title, body, primary, secondary, productSlug }: CtaBan
           <button
             type="button"
             onClick={() => openDemo({ intent: "demo", productSlug })}
-            className="focus-ring inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#182793] shadow-md transition-transform hover:scale-105"
+            className={
+              companyPage
+                ? "focus-ring inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#182793] shadow-md transition-transform hover:scale-105"
+                : "ax-btn ax-btn-primary focus-ring px-5 py-2.5 text-sm"
+            }
           >
             {primary ?? copy.common.requestDemo}
             <Icon name="zap" size={14} />
