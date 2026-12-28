@@ -1,16 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Seo } from "@/components/seo/Seo";
 import { readHoneypot, submitDemoRequest } from "@/lib/leads/submit";
 import "@/styles/alexi.css";
 
-const CHAT = [
-  { who: "Caller", text: "Hi, I need to move my cleaning to Thursday afternoon.", kind: "caller" },
-  { who: "Alexi", text: "Of course, Sara. I can offer 2:30 or 4:15 on Thursday. Which suits you?", kind: "alexi" },
-  { who: "Caller", text: "2:30 works.", kind: "caller" },
-  { who: "Alexi", text: "Done. You're booked for Thursday at 2:30, and a text confirmation is on its way.", kind: "alexi" },
-  { who: "", text: "Appointment moved · Calendar and CRM updated", kind: "done" },
-] as const;
+const DRIVE_VIDEO_ID = "1hIoGVu6g5LukzBYwyLCUmoJBpUezmKiP";
+const DRIVE_PREVIEW = `https://drive.google.com/file/d/${DRIVE_VIDEO_ID}/preview`;
 
 const PLATFORMS = [
   {
@@ -87,51 +82,63 @@ const PLATFORMS = [
   },
 ] as const;
 
-const EDGE = [
-  ["Coverage", "Business hours", "24/7, including nights and holidays"],
-  ["First response", "Hold queues and voicemail", "Answered on the first ring"],
-  ["Follow-up", "Manual callbacks", "Outbound campaigns on your schedule"],
-  ["Handoff", "Caller repeats the story", "Warm transfer with summary and transcript"],
-  ["Languages", "Separate teams per language", "Same knowledge, in the caller's language"],
-  ["Records", "Re-keyed after the call", "Calendar and CRM updated during the call"],
-  ["Time to live", "Months of hiring", "Pilot in days, live in 72 hours once ready"],
-];
+const WHY_ALEXI = [
+  {
+    title: "ENTERPRISE-GRADE ARCHITECTURE & COMPLIANCE",
+    points: [
+      "Hosted in Azure UAE North, compliant with UAE PDPL, DIFC, and ADGM data residency requirements.",
+      "Bring Your Own SIP or connect natively with e& and du—with enterprise-grade security, regional sovereignty, and no vendor lock-in.",
+    ],
+  },
+  {
+    title: "DEEP INTEGRATIONS & AUTOMATION",
+    points: [
+      "Connect your CRM, Helpdesk, Calendars, Slack, Zoho, Salesforce, and WhatsApp seamlessly. Automate logging, follow-ups, and updates—so every customer touchpoint is captured, without the manual work.",
+    ],
+  },
+  {
+    title: "INTELLIGENT OUTCOMES & KPI VISIBILITY",
+    points: [
+      "Qualify leads, book instantly, score sentiment, and sync every call to your business tools.",
+      "Track performance with live KPI dashboards.",
+      "Turn every conversation into measurable results.",
+    ],
+  },
+] as const;
 
 const emptyLead = { name: "", company: "", email: "", phone: "", intent: "demo" as "demo" | "expert", message: "" };
 
+function ProductVideo() {
+  const [play, setPlay] = useState(false);
+
+  return (
+    <div className="ax-video">
+      {play ? (
+        <iframe
+          title="Alexi AI Call Center video"
+          src={DRIVE_PREVIEW}
+          allow="autoplay; encrypted-media; fullscreen"
+          allowFullScreen
+        />
+      ) : (
+        <button type="button" className="ax-video-play" onClick={() => setPlay(true)}>
+          <span className="ax-video-icon" aria-hidden="true">
+            ▶
+          </span>
+          <span>Play video</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function AlexiPage() {
-  const [shown, setShown] = useState(0);
   const [tab, setTab] = useState(0);
   const [lead, setLead] = useState(emptyLead);
   const [note, setNote] = useState("");
   const [noteTone, setNoteTone] = useState<"ok" | "warn">("ok");
   const [sending, setSending] = useState(false);
   const [startedAt] = useState(() => Date.now());
-
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      setShown(CHAT.length);
-      return;
-    }
-    let timers: number[] = [];
-    let stop = false;
-    const play = () => {
-      if (stop) return;
-      timers.forEach((id) => window.clearTimeout(id));
-      timers = [];
-      setShown(0);
-      CHAT.forEach((_, index) => {
-        timers.push(window.setTimeout(() => setShown(index + 1), 900 + index * 1500));
-      });
-      timers.push(window.setTimeout(play, 900 + CHAT.length * 1500 + 5000));
-    };
-    play();
-    return () => {
-      stop = true;
-      timers.forEach((id) => window.clearTimeout(id));
-    };
-  }, []);
 
   function preset(intent: "demo" | "expert") {
     setLead((current) => ({ ...current, intent }));
@@ -196,7 +203,7 @@ export function AlexiPage() {
         <div className="ax-glow ax-g1" />
         <div className="ax-glow ax-g2" />
         <div className="ax-grid" />
-        <div className="ax-wrap ax-hero-grid">
+        <div className="ax-wrap ax-hero-grid ax-hero-solo">
           <div>
             <div className="ax-pill">
               <span className="ax-dot" />
@@ -220,28 +227,6 @@ export function AlexiPage() {
             </div>
           </div>
 
-          <div className="ax-console" aria-label="Example of an AI Call Center conversation">
-            <div className="ax-c-top">
-              <span>Inbound · Dental clinic</span>
-              <span className="ax-live">
-                <span className="ax-dot" />
-                Live call
-              </span>
-            </div>
-            <div className="ax-wave" aria-hidden="true">
-              {Array.from({ length: 38 }, (_, index) => (
-                <b key={index} style={{ animationDelay: `${(index * 0.07) % 1.3}s`, animationDuration: `${0.9 + ((index * 37) % 7) / 10}s` }} />
-              ))}
-            </div>
-            <div className="ax-chat">
-              {CHAT.map((message, index) => (
-                <div key={message.text} className={`ax-msg ax-${message.kind}${index < shown ? " show" : ""}`}>
-                  {message.who ? <small>{message.who}</small> : null}
-                  {message.text}
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
 
@@ -258,9 +243,17 @@ export function AlexiPage() {
       <section id="product" className="ax-section">
         <div className="ax-wrap">
           <div className="ax-head">
-            <h2>One AI Call Center. Every conversation covered.</h2>
-            <p>Replace missed calls, voicemail and hold queues with an AI Call Center that talks like your best team member and works every hour of the day.</p>
+            <h2>
+              Every Call Answered. Every Lead Captured. <em className="ax-grad">24/7.</em>
+            </h2>
+            <p className="ax-product-points">
+              <span>Answers</span>
+              <span>Understands</span>
+              <span>Acts</span>
+              <span>Follows Through</span>
+            </p>
           </div>
+          <ProductVideo />
           <div className="ax-cards">
             <article className="ax-card ax-card-wide">
               <div>
@@ -441,18 +434,16 @@ export function AlexiPage() {
             <p>An AI front desk and call center that covers the work a traditional desk drops after hours, and keeps your team in the conversation when a person is needed.</p>
           </div>
           <div className="ax-edge">
-            <div className="ax-board" aria-label="Alexi compared with a traditional front desk">
-              <header>
-                <span>What callers need</span>
-                <span>Traditional desk</span>
-                <span className="ax-win">Alexi</span>
-              </header>
-              {EDGE.map(([need, traditional, alexi]) => (
-                <div key={need} className="ax-row">
-                  <span>{need}</span>
-                  <s>{traditional}</s>
-                  <b>{alexi}</b>
-                </div>
+            <div className="ax-why">
+              {WHY_ALEXI.map((group) => (
+                <article key={group.title} className="ax-card">
+                  <h3>{group.title}</h3>
+                  <ul>
+                    {group.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                </article>
               ))}
             </div>
             <div className="ax-card" style={{ display: "flex", flexDirection: "column", gap: 18 }}>

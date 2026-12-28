@@ -100,6 +100,79 @@
   pointer-events: none;
 }
 .ax-hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+.ax-hero-solo { grid-template-columns: 1fr; max-width: 860px; }
+.alexi h2 em { font-style: normal; }
+.ax-product-points {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0;
+  margin-top: 16px;
+  color: var(--ax-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ax-product-points span + span::before {
+  content: "·";
+  margin: 0 12px;
+  color: var(--ax-accent2);
+}
+.ax-video {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 clamp(36px, 5vw, 64px);
+  border: 1px solid var(--ax-line);
+  border-radius: 26px;
+  background: linear-gradient(180deg, rgba(24, 33, 68, 0.94), rgba(14, 20, 42, 0.97));
+  aspect-ratio: 16 / 9;
+}
+.ax-video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.ax-video-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(108, 124, 255, 0.28), transparent 58%),
+    transparent;
+  color: var(--ax-text);
+  font: 600 1rem var(--ax-body);
+  cursor: pointer;
+}
+.ax-video-icon {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ax-accent), var(--ax-accent2));
+  box-shadow: 0 10px 34px -10px rgba(108, 124, 255, 0.75);
+  font-size: 1.4rem;
+  padding-left: 4px;
+}
+.ax-why { display: grid; gap: 16px; }
+.ax-why h3 { font-size: 1.05rem; letter-spacing: 0.04em; }
+.ax-why ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.ax-why li { color: var(--ax-muted); padding-left: 16px; position: relative; }
+.ax-why li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ax-ok);
+}
 .ax-hero h1 { font-size: clamp(2.15rem, 4.4vw, 3.55rem); max-width: 18ch; }
 .ax-hero .ax-lead { max-width: 62ch; }
 .ax-pill {
@@ -617,6 +690,9 @@
 }
 @media (max-width: 640px) {
   .alexi { font-size: 16px; }
+  .ax-product-points { flex-wrap: wrap; white-space: normal; row-gap: 6px; }
+  .ax-video { border-radius: 18px; }
+  .ax-video-icon { width: 64px; height: 64px; }
   .ax-cards,
   .ax-steps,
   .ax-uses,
