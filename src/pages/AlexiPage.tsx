@@ -477,29 +477,6 @@ export function AlexiPage() {
         </div>
       </section>
 
-      <section id="faq" className="ax-section" style={{ paddingTop: 0 }}>
-        <div className="ax-wrap">
-          <div className="ax-head">
-            <h2>Questions, answered</h2>
-          </div>
-          <div className="ax-faq">
-            {[
-              ["What is Alexi's AI Call Center?", "It's a phone service run by AI that answers inbound calls, makes outbound calls, books appointments, qualifies leads and updates your systems, and passes callers to your team whenever they need a person."],
-              ["Will callers know they're speaking to AI?", "Alexi sounds natural and conversational, and we recommend being open with callers that they're speaking with an AI assistant. You control the greeting and how it introduces itself."],
-              ["What happens when Alexi can't help?", "It transfers the call to the right person or team and shares a summary, so the caller never has to repeat themselves."],
-              ["How long does setup take?", "Most teams start with a pilot line within days. We help you configure scripts, connect tools and review early calls together."],
-              ["Can it call out as well as answer?", "Yes. Alexi runs outbound campaigns such as lead follow-up, reminders, confirmations and surveys, with outcomes logged automatically."],
-              ["Which languages are supported?", "Alexi can speak with callers in multiple languages. Tell us which ones you need and we'll confirm them during your demo."],
-            ].map(([question, answer]) => (
-              <details key={question}>
-                <summary>{question}</summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="ax-section" id="contact" style={{ paddingTop: 0 }}>
         <div className="ax-wrap">
           <div className="ax-cta-box">

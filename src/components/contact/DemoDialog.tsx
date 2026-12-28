@@ -4,7 +4,6 @@ import * as Select from "@radix-ui/react-select";
 import { demoRequestSchema } from "@/lib/content/schema";
 import { getAiAgents, getProducts, getSite } from "@/lib/content/repository";
 import { readHoneypot, submitDemoRequest } from "@/lib/leads/submit";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { useDemo } from "./DemoProvider";
 import type { DemoIntent } from "@/types";
 import { serviceOptions } from "@/lib/services";
@@ -93,11 +92,7 @@ export function DemoDialog() {
                 <strong className="lead-dialog-copy">{copy.subtitle}</strong>
               </Dialog.Description>
             </div>
-            <p className="lead-dialog-note">
-              {isConnect
-                ? "Share your details and a specialist will follow up by email."
-                : "Share your details and a specialist will follow up by email or WhatsApp."}
-            </p>
+            <p className="lead-dialog-note">Share your details and a specialist will follow up by email.</p>
           </aside>
           <div className="dq-main">
             <div className="dq-top">
@@ -154,7 +149,7 @@ export function DemoDialog() {
                       aria-invalid={errors.email ? true : undefined}
                     />
                   </Field>
-                  <Field label={isConnect ? "Phone" : "Phone / WhatsApp"} error={errors.phone}>
+                  <Field label="Phone" error={errors.phone}>
                     <input
                       value={form.phone}
                       onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))}
@@ -209,22 +204,10 @@ export function DemoDialog() {
                 </Field>
                 {status === "error" ? (
                   <p className="dq-error" role="alert">
-                    {isConnect
-                      ? "Unable to send your request. Please try email."
-                      : "Unable to send your request. Please try WhatsApp or email."}
+                    Unable to send your request. Please try email.
                   </p>
                 ) : null}
-                <div className={isConnect ? "dq-actions lead-actions-end" : "dq-actions"}>
-                  {isConnect ? null : (
-                    <a
-                      className="dq-back lead-whatsapp"
-                      href={buildWhatsAppUrl(form.productSlug || productSlug)}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      WhatsApp an expert
-                    </a>
-                  )}
+                <div className="dq-actions lead-actions-end">
                   <button type="submit" className="dq-next" disabled={status === "submitting"}>
                     {status === "submitting" ? "Sending…" : copy.title}
                   </button>

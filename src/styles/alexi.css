@@ -508,13 +508,30 @@
 .dq-nav button[aria-current="step"] { background: #2a3270; color: #fff; }
 .dq-badge { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: #252c5c; color: #fff; font-size: 13px; font-weight: 600; flex: none; }
 .dq-nav button[aria-current="step"] .dq-badge { background: #5b57e0; }
-.dq-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.dq-main { flex: 999 1 560px; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .dq-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 48px; border-bottom: 1px solid #e2e2ee; background: #fff; }
 .dq-progress { display: flex; flex-direction: column; gap: 8px; flex: 1 1 220px; max-width: 360px; font-size: 14px; color: #52566f; }
 .dq-bar { height: 6px; border-radius: 3px; background: #e4e4f2; }
 .dq-bar div { height: 6px; border-radius: 3px; background: #5b57e0; }
 .dq-close { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #84869f; background: #fff; color: #141833; font-size: 14px; font-weight: 600; }
-.dq-form { flex: 1 1 auto; overflow: auto; box-sizing: border-box; width: 100%; max-width: 820px; padding: 40px 48px; display: flex; flex-direction: column; gap: 32px; }
+.dq-form {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #5b57e0 #e4e4f2;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 820px;
+  padding: 40px 48px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.dq-form::-webkit-scrollbar { width: 10px; }
+.dq-form::-webkit-scrollbar-track { background: #e4e4f2; }
+.dq-form::-webkit-scrollbar-thumb { background: #5b57e0; border-radius: 8px; }
 .dq-step { display: flex; flex-direction: column; gap: 28px; }
 .dq-step[hidden] { display: none; }
 .dq-step header { display: flex; flex-direction: column; gap: 8px; }
@@ -557,7 +574,19 @@
 .dq :focus-visible { outline: 3px solid #6c6ff5; outline-offset: 2px; }
 .dq-person { gap: 8px; }
 .dq-person-title { font-size: 14px; font-weight: 600; }
-.dq-actions { display: flex; justify-content: space-between; gap: 12px; padding-top: 24px; border-top: 1px solid #e2e2ee; }
+.dq-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  padding-bottom: 8px;
+  border-top: 1px solid #e2e2ee;
+  background: #f6f6fb;
+}
 .dq-back, .dq-next { min-height: 48px; padding: 0 24px; border-radius: 24px; font-size: 15px; font-weight: 600; }
 .dq-back { border: 1px solid #84869f; background: #fff; color: #141833; }
 .dq-next { border: 0; background: linear-gradient(135deg, #6c7cff, #9b8cff); color: #fff; padding-inline: 28px; }
@@ -664,14 +693,32 @@
 .dq-done .dq-next { align-self: flex-start; }
 
 @media (max-width: 800px) {
-  .dq { height: calc(100vh - 24px); overflow: auto; }
-  .dq-side { flex-basis: 100%; overflow: visible; }
-  .dq-main { overflow: visible; }
-  .dq-form { overflow: visible; }
+  .dq {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    height: calc(100dvh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow: hidden;
+  }
+  .dq-side {
+    flex: 0 1 auto;
+    max-height: 32%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #8d93d6 #10152f;
+  }
+  .dq-main { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .dq-form { min-height: 0; overflow-y: auto; }
   .dq-top, .dq-form { padding-inline: 20px; }
-  .dq.lead-dialog { width: calc(100% - 24px); max-height: calc(100vh - 24px); }
-  .lead-dialog .dq-main { max-height: none; }
-  .lead-dialog .dq-form { padding-inline: 20px; }
+  .dq.lead-dialog {
+    width: calc(100% - 24px);
+    height: auto;
+    max-height: calc(100dvh - 24px);
+    overflow: hidden;
+  }
+  .lead-dialog .dq-side { max-height: none; overflow: visible; }
+  .lead-dialog .dq-main { max-height: none; overflow: hidden; }
+  .lead-dialog .dq-form { padding-inline: 20px; overflow-y: auto; }
 }
 
 @media (max-width: 980px) {
