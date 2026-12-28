@@ -4,7 +4,6 @@ import { OurModel } from "@/components/home/OurModel";
 import { OutcomePackages } from "@/components/home/OutcomePackages";
 import { SoftwareCarousel } from "@/components/home/SoftwareCarousel";
 import { AutomationSimulator } from "@/components/home/AutomationSimulator";
-import { HardwareSourcing } from "@/components/home/HardwareSourcing";
 import { PoweredByAi } from "@/components/home/PoweredByAi";
 import { useCopy } from "@/i18n/LanguageProvider";
 import "@/styles/alexi.css";
@@ -23,7 +22,6 @@ export function HomePage() {
       <OutcomePackages />
       <SoftwareCarousel />
       <AutomationSimulator />
-      <HardwareSourcing />
       <PoweredByAi />
     </div>
   );
