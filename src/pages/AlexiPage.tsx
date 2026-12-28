@@ -209,8 +209,11 @@ export function AlexiPage() {
               <span className="ax-dot" />
               AI FRONT DESK & CALL CENTER • POWERED BY ZILLIONXAI
             </div>
-            <h1 style={{ marginTop: 26 }}>
-              Every Call Answered. Every Lead Captured. <em className="ax-grad">24/7.</em>
+            <h1 className="ax-hero-points" style={{ marginTop: 26 }}>
+              <span>Answers</span>
+              <span>Understands</span>
+              <span>Acts</span>
+              <span>Follows Through</span>
             </h1>
             <p className="ax-lead">
               Meet Alexi—Your AI front desk and AI call center. Answer inbound calls, follow up on leads, book appointments, qualify customers, and connect every conversation to your business systems. Available 24/7 and fluent in Arabic, English, and your preferred languages.
@@ -244,12 +247,8 @@ export function AlexiPage() {
       <section id="product" className="ax-section">
         <div className="ax-wrap">
           <div className="ax-head">
-            <h2 className="ax-product-points">
-              <span>Answers</span>
-              <span>Understands</span>
-              <span>Acts</span>
-              <span>Follows Through</span>
-            </h2>
+            <h2>One AI Call Center. Every conversation covered.</h2>
+            <p>Replace missed calls, voicemail and hold queues with an AI Call Center that talks like your best team member and works every hour of the day.</p>
           </div>
           <div className="ax-cards">
             <article className="ax-card ax-card-wide">

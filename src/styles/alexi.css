@@ -101,21 +101,18 @@
 }
 .ax-hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
 .alexi h2 em { font-style: normal; }
-.alexi h2.ax-product-points {
+.alexi h1.ax-hero-points {
   display: flex;
   flex-wrap: nowrap;
-  align-items: center;
+  align-items: baseline;
   gap: 0;
-  margin: 0;
-  max-width: 100%;
-  color: var(--ax-text);
-  font-size: clamp(1.35rem, 2.6vw, 2.1rem);
-  font-weight: 700;
+  max-width: none;
+  font-size: clamp(1.15rem, 2.1vw, 1.85rem);
   white-space: nowrap;
 }
-.ax-product-points span + span::before {
+.ax-hero-points span + span::before {
   content: "·";
-  margin: 0 12px;
+  margin: 0 0.45em;
   color: var(--ax-accent2);
 }
 .ax-hero-grid .ax-video {
@@ -743,8 +740,8 @@
 }
 @media (max-width: 640px) {
   .alexi { font-size: 16px; }
-  .alexi h2.ax-product-points { font-size: clamp(0.78rem, 3.4vw, 0.95rem); }
-  .ax-product-points span + span::before { margin: 0 5px; }
+  .alexi h1.ax-hero-points { font-size: clamp(0.78rem, 3.4vw, 0.95rem); }
+  .ax-hero-points span + span::before { margin: 0 5px; }
   .ax-video { border-radius: 18px; }
   .ax-video-icon { width: 64px; height: 64px; }
   .ax-cards,
