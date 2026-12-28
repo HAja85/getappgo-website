@@ -203,7 +203,7 @@ export function AlexiPage() {
         <div className="ax-glow ax-g1" />
         <div className="ax-glow ax-g2" />
         <div className="ax-grid" />
-        <div className="ax-wrap ax-hero-grid ax-hero-solo">
+        <div className="ax-wrap ax-hero-grid">
           <div>
             <div className="ax-pill">
               <span className="ax-dot" />
@@ -227,6 +227,7 @@ export function AlexiPage() {
             </div>
           </div>
 
+          <ProductVideo />
         </div>
       </section>
 
@@ -243,17 +244,13 @@ export function AlexiPage() {
       <section id="product" className="ax-section">
         <div className="ax-wrap">
           <div className="ax-head">
-            <h2>
-              Every Call Answered. Every Lead Captured. <em className="ax-grad">24/7.</em>
-            </h2>
-            <p className="ax-product-points">
+            <h2 className="ax-product-points">
               <span>Answers</span>
               <span>Understands</span>
               <span>Acts</span>
               <span>Follows Through</span>
-            </p>
+            </h2>
           </div>
-          <ProductVideo />
           <div className="ax-cards">
             <article className="ax-card ax-card-wide">
               <div>
