@@ -138,6 +138,10 @@ export const portalEn = {
           title: "Go live and improve",
           body: "Start with a pilot line, review real conversations, then scale to every call as your confidence grows.",
         },
+        {
+          title: "Your business stays focused on customers. We take care of Alexi",
+          body: "Go live in days, not months. Our three-step onboarding gets Alexi fully operational — then our managed services team handles monitoring, upgrades, compliance, and continuous support and improvement so you never have to worry. 24 hours a day, 7 days a week support based on priority level.",
+        },
       ],
     },
     useCases: {
@@ -152,24 +156,6 @@ export const portalEn = {
         { title: "Education", body: "Admissions questions, campus tours and enrollment follow-up." },
         { title: "Logistics", body: "Delivery status, rescheduling and driver-to-customer coordination." },
         { title: "Support desks", body: "Tier-one resolution, with complex cases passed on with full context." },
-      ],
-    },
-    cases: {
-      title: "Where teams start with Alexi",
-      body: "Three common first projects. Most teams begin with one line or campaign, then expand.",
-      items: [
-        {
-          title: "Order confirmation calls",
-          body: "Alexi calls each customer to confirm details and delivery windows, logs the result in your order system and flags problems for your team.",
-        },
-        {
-          title: "Instant lead follow-up",
-          body: "New enquiry comes in, Alexi calls within moments, qualifies the lead and books time with the right salesperson.",
-        },
-        {
-          title: "After-hours reception",
-          body: "Nights, weekends and holidays are covered. Callers get answers or bookings, and urgent cases reach your on-call team.",
-        },
       ],
     },
     integrations: {
@@ -484,6 +470,10 @@ export const portalAr: typeof portalEn = {
           title: "انطلق وحسّن",
           body: "ابدأ بخط تجريبي، وراجع محادثات حقيقية، ثم توسّع إلى كل مكالمة مع نمو ثقتك.",
         },
+        {
+          title: "عملك يبقى مركزًا على العملاء. نحن نتولى Alexi",
+          body: "انطلق خلال أيام لا أشهر. يجهّز إعدادنا من ثلاث خطوات Alexi للعمل بالكامل — ثم يتولى فريق الخدمات المُدارة المراقبة والترقيات والامتثال والدعم والتحسين المستمر حتى لا تقلق. دعم على مدار 24 ساعة يوميًا و7 أيام في الأسبوع حسب مستوى الأولوية.",
+        },
       ],
     },
     useCases: {
@@ -498,24 +488,6 @@ export const portalAr: typeof portalEn = {
         { title: "التعليم", body: "أسئلة القبول وجولات الحرم ومتابعة التسجيل." },
         { title: "الخدمات اللوجستية", body: "حالة التوصيل وإعادة الجدولة والتنسيق بين السائق والعميل." },
         { title: "مكاتب الدعم", body: "حل المستوى الأول، مع تمرير الحالات المعقدة والسياق الكامل." },
-      ],
-    },
-    cases: {
-      title: "من أين تبدأ الفرق مع Alexi",
-      body: "ثلاثة مشاريع أولى شائعة. تبدأ معظم الفرق بخط أو حملة واحدة ثم تتوسع.",
-      items: [
-        {
-          title: "مكالمات تأكيد الطلب",
-          body: "يتصل Alexi بكل عميل لتأكيد التفاصيل ونافذة التوصيل، ويسجّل النتيجة في نظام الطلبات، ويعلّم المشكلات لفريقك.",
-        },
-        {
-          title: "متابعة فورية للعميل المحتمل",
-          body: "يصل استفسار جديد، فيتصل Alexi خلال لحظات، ويؤهّل العميل، ويحجز وقتًا مع مندوب المبيعات المناسب.",
-        },
-        {
-          title: "استقبال خارج الدوام",
-          body: "الليالي وعطل الأسبوع والعطل مغطاة. يحصل المتصلون على إجابات أو حجوزات، وتصل الحالات العاجلة إلى فريق المناوبة.",
-        },
       ],
     },
     integrations: {
