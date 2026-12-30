@@ -4,14 +4,16 @@ import { Icon } from "@/components/zillion/Icon";
 import { PageHero } from "@/components/inner/PageHero";
 import { IconTile, Pill, SectionTitle } from "@/components/inner/Blocks";
 import { CtaBand } from "@/components/inner/CtaBand";
-import { useCopy } from "@/i18n/LanguageProvider";
+import { catalogUi } from "@/content/catalog-ui";
+import { useCopy, useLanguage } from "@/i18n/LanguageProvider";
 
 export function AboutPage() {
   const copy = useCopy();
+  const { lang } = useLanguage();
   const about = copy.about;
   return (
     <>
-      <Seo path="/about" title="About" description={about.seoDescription} />
+      <Seo path="/about" title={catalogUi[lang].aboutTitle} description={about.seoDescription} />
       <section className="relative">
         <PageHero badge={about.hero.badge} badgeIcon="building" title={about.hero.title} accent={about.hero.accent} body={about.hero.body} compact center />
       </section>

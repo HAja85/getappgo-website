@@ -2,12 +2,15 @@ import { ActionCta } from "@/components/ui/ActionCta";
 import { Container } from "@/components/ui/Container";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Waveform } from "@/components/ai-voice/Waveform";
-import { getAiAgents, getAiVoice } from "@/lib/content/repository";
+import { voiceUi } from "@/content/voice-ui";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { localizedAgents, localizedVoice } from "@/lib/content/localized";
 import type { AiVoiceAgent } from "@/types";
 
 export function AgentMarketplace() {
-  const agents = getAiAgents();
-  const copy = getAiVoice().marketplace;
+  const { lang } = useLanguage();
+  const agents = localizedAgents(lang);
+  const copy = localizedVoice(lang).marketplace;
 
   return (
     <section id={copy.id} className="scroll-mt-28 py-16">
@@ -24,6 +27,7 @@ export function AgentMarketplace() {
 }
 
 function AgentCard({ agent }: { agent: AiVoiceAgent }) {
+  const { lang } = useLanguage();
   return (
     <article className="agent-card group rounded-[28px] border border-line p-5">
       <div className="flex items-start justify-between gap-3">
@@ -38,11 +42,19 @@ function AgentCard({ agent }: { agent: AiVoiceAgent }) {
       </p>
       <p className="mt-3 text-sm text-muted">{agent.capabilities.join(" · ")}</p>
       <div className="agent-preview mt-4 rounded-2xl border border-line bg-ink/40 px-3 py-3">
-        <p className="text-[11px] tracking-[0.14em] text-muted uppercase">Live preview</p>
-        <p className="mt-2 text-sm text-mist">{agent.preview.en}</p>
-        <p className="font-arabic mt-1 text-right text-sm text-mist" dir="rtl" lang="ar">
-          {agent.preview.ar}
-        </p>
+        <p className="text-[11px] tracking-[0.14em] text-muted uppercase">{voiceUi[lang].livePreview}</p>
+        {lang === "ar" ? (
+          <p className="font-arabic mt-2 text-right text-sm text-mist" dir="rtl" lang="ar">
+            {agent.preview.ar}
+          </p>
+        ) : (
+          <>
+            <p className="mt-2 text-sm text-mist">{agent.preview.en}</p>
+            <p className="font-arabic mt-1 text-right text-sm text-mist" dir="rtl" lang="ar">
+              {agent.preview.ar}
+            </p>
+          </>
+        )}
       </div>
       <ActionCta className="mt-5" cta={agent.cta} productSlug={agent.slug} variant="secondary" />
     </article>

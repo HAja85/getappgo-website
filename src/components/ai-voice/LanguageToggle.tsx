@@ -1,6 +1,8 @@
 import { cn } from "@/lib/cn";
 import type { VoiceLocale } from "@/types";
-import { getAiVoice } from "@/lib/content/repository";
+import { voiceUi } from "@/content/voice-ui";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { localizedVoice } from "@/lib/content/localized";
 
 type LanguageToggleProps = {
   locale: VoiceLocale;
@@ -8,12 +10,13 @@ type LanguageToggleProps = {
 };
 
 export function LanguageToggle({ locale, onChange }: LanguageToggleProps) {
-  const labels = getAiVoice().console;
+  const { lang } = useLanguage();
+  const labels = localizedVoice(lang).console;
 
   return (
     <div
       role="radiogroup"
-      aria-label="Conversation language"
+      aria-label={voiceUi[lang].conversationLanguage}
       className="inline-flex rounded-full border border-line p-1"
     >
       <ToggleButton selected={locale === "ar"} onSelect={() => onChange("ar")} lang="ar">

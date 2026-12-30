@@ -1,4 +1,6 @@
 import { Link } from "react-router";
+import { catalogUi } from "@/content/catalog-ui";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/cn";
 
 type BrandLogoProps = {
@@ -10,6 +12,7 @@ type BrandLogoProps = {
 
 /** ZillionxAI lockup: white wordmark on dark surfaces, dark wordmark on light surfaces. */
 export function BrandLogo({ tone = "dark", size = "md", className, asLink = true }: BrandLogoProps) {
+  const { lang } = useLanguage();
   const src =
     tone === "light"
       ? "/images/brand/zillionxai-lockup-on-dark.png"
@@ -27,7 +30,7 @@ export function BrandLogo({ tone = "dark", size = "md", className, asLink = true
 
   if (!asLink) return content;
   return (
-    <Link to="/" aria-label="ZillionxAI home" className="focus-ring rounded-lg">
+    <Link to="/" aria-label={catalogUi[lang].home} className="focus-ring rounded-lg">
       {content}
     </Link>
   );

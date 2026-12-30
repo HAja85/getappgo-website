@@ -1,11 +1,14 @@
 import { Container } from "@/components/ui/Container";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { getAiVoice } from "@/lib/content/repository";
+import { voiceUi } from "@/content/voice-ui";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { localizedVoice } from "@/lib/content/localized";
 import { useVoiceScene } from "@/components/ai-voice/voice-scene";
 import { cn } from "@/lib/cn";
 
 export function AgentCollaboration() {
-  const copy = getAiVoice().collaboration;
+  const { lang } = useLanguage();
+  const copy = localizedVoice(lang).collaboration;
   const { step, locale } = useVoiceScene();
 
   return (
@@ -27,7 +30,7 @@ export function AgentCollaboration() {
                       active ? "border-accent/70 bg-accent/10" : "border-line bg-ink/30",
                     )}
                   >
-                    <p className="text-[11px] tracking-[0.14em] text-muted uppercase">{node.kind}</p>
+                    <p className="text-[11px] tracking-[0.14em] text-muted uppercase">{voiceUi[lang].kinds[node.kind as keyof typeof voiceUi.en.kinds] ?? node.kind}</p>
                     <p className="mt-2 font-display text-sm text-mist md:text-base">{node.label}</p>
                     {node.kind === "customer" ? (
                       <p
@@ -44,7 +47,7 @@ export function AgentCollaboration() {
             })}
           </ol>
           <p className="mt-6 text-center text-sm text-muted">
-            Arabic · English conversation · agents hand the work to CRM
+            {voiceUi[lang].conversation}
           </p>
         </div>
       </Container>

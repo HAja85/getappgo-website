@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { loadGsap } from "@/animations/gsap";
-import { getAiVoice } from "@/lib/content/repository";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { localizedVoice } from "@/lib/content/localized";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import type { AiVoiceContent, VoiceLocale, VoiceSceneStep } from "@/types";
 
@@ -16,7 +17,8 @@ type VoiceSceneValue = {
 const VoiceSceneContext = createContext<VoiceSceneValue | null>(null);
 
 export function VoiceSceneProvider({ children }: { children: ReactNode }) {
-  const voice = getAiVoice();
+  const { lang } = useLanguage();
+  const voice = localizedVoice(lang);
   const reduced = usePrefersReducedMotion();
   const [locale, setLocale] = useState<VoiceLocale>("ar");
   const [stepIndex, setStepIndex] = useState(0);

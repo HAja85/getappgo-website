@@ -1,3 +1,5 @@
+import { voiceUi } from "@/content/voice-ui";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/cn";
 
 type NodeItem = {
@@ -12,8 +14,9 @@ type AgentNetworkProps = {
 };
 
 export function AgentNetwork({ nodes, activeIds, className }: AgentNetworkProps) {
+  const { lang } = useLanguage();
   return (
-    <ol className={cn("flex flex-wrap items-center gap-2", className)} aria-label="Active agents">
+    <ol className={cn("flex flex-wrap items-center gap-2", className)} aria-label={voiceUi[lang].activeAgents}>
       {nodes.map((node, index) => {
         const active = activeIds.includes(node.id);
         return (

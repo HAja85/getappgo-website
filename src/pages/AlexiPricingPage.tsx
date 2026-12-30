@@ -1,54 +1,9 @@
 import { useMemo, useState } from "react";
 import { DiscoveryQuestionnaire } from "@/components/alexi/DiscoveryQuestionnaire";
 import { Seo } from "@/components/seo/Seo";
+import { alexiPricing } from "@/content/alexi-copy";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import "@/styles/alexi.css";
-
-type Plan = {
-  name: string;
-  best: string;
-  mins: number;
-  items: string[];
-  fee: number;
-  act: number;
-  over: number;
-};
-
-const PLANS: Plan[] = [
-  {
-    name: "Business Essential",
-    best: "SMEs, startups, and single-location businesses.",
-    mins: 2000,
-    items: ["24/7 inbound voice", "Arabic & English", "Basic RAG knowledge grounding", "Lead capture", "Calendar integration", "WhatsApp logging"],
-    fee: 3000,
-    act: 6000,
-    over: 1.3,
-  },
-  {
-    name: "Growth Operations",
-    best: "Multi-location businesses, real estate, healthcare, and retail chains.",
-    mins: 5000,
-    items: ["Everything in Essential", "Outbound calling", "CRM sync (Salesforce/HubSpot/Zoho)", "Lead qualification", "Booking automation", "Warm human handoffs", "Call intelligence dashboards"],
-    fee: 6000,
-    act: 14000,
-    over: 1.1,
-  },
-  {
-    name: "Enterprise Scale",
-    best: "Large enterprises, government-adjacent entities, and regional conglomerates.",
-    mins: 15000,
-    items: ["Everything in Growth", "Dedicated SLA", "Custom SIP/BYOS", "Sentiment scoring", "KPI dashboards", "CRM custom integrations", "Co-creation support"],
-    fee: 15000,
-    act: 25000,
-    over: 0.9,
-  },
-];
-
-const PRESETS = [
-  { label: "Healthcare & Clinics", calls: 6000, aht: 2 },
-  { label: "Real Estate", calls: 5000, aht: 2.5 },
-  { label: "Retail & Hospitality", calls: 10000, aht: 1.5 },
-  { label: "Enterprise / Custom", calls: 20000, aht: 2 },
-] as const;
 
 const BASE = { preset: -1, agents: 5, salary: 7500, calls: 8000, aht: 1.5, overhead: true };
 
@@ -57,6 +12,9 @@ function money(value: number) {
 }
 
 export function AlexiPricingPage() {
+  const { lang } = useLanguage();
+  const copy = alexiPricing[lang];
+  const plans = copy.plans;
   const [preset, setPreset] = useState(BASE.preset);
   const [agents, setAgents] = useState(BASE.agents);
   const [salary, setSalary] = useState(BASE.salary);
@@ -68,7 +26,7 @@ export function AlexiPricingPage() {
 
   const result = useMemo(() => {
     const index = calls < 3000 ? 0 : calls <= 15000 ? 1 : 2;
-    const plan = PLANS[index];
+    const plan = plans[index];
     const mult = overhead ? 1.25 : 1;
     const house = agents * salary * 12 * mult;
     const specCost = Math.max(1, Math.floor(agents / 5)) * salary * 12 * mult;
@@ -76,11 +34,11 @@ export function AlexiPricingPage() {
     const save = house - (plan.fee * 12 + plan.act + extra * plan.over * 12 + specCost);
     const pct = save > 0 ? Math.round((save / house) * 100) : 0;
     return { index, plan, save, pct, missed: Math.round(calls * 0.3) };
-  }, [agents, salary, calls, aht, overhead]);
+  }, [agents, salary, calls, aht, overhead, plans]);
 
   const quote = {
-    saving: result.save > 0 ? `AED ${money(result.save)}` : "To be tailored",
-    volume: `${agents} agents, ${money(calls)} calls a month`,
+    saving: result.save > 0 ? `AED ${money(result.save)}` : copy.tailored,
+    volume: copy.quoteVolume.replace("{agents}", String(agents)).replace("{calls}", money(calls)),
     plan: `Alexi ${result.plan.name}`,
   };
 
@@ -95,11 +53,7 @@ export function AlexiPricingPage() {
 
   return (
     <div className="alexi">
-      <Seo
-        path="/alexi/pricing"
-        title="Alexi Pricing and ROI"
-        description="Three Alexi plans for every business size, plus a calculator for the savings an AI Front Desk can unlock."
-      />
+      <Seo path="/alexi/pricing" title={copy.seoTitle} description={copy.seoDescription} />
 
       <section id="top" className="ax-hero" style={{ textAlign: "center", paddingBottom: 64 }}>
         <div className="ax-grid" />
@@ -108,35 +62,35 @@ export function AlexiPricingPage() {
         <div className="ax-wrap" style={{ position: "relative", display: "flex", flexDirection: "column", gap: 24, alignItems: "center" }}>
           <span className="ax-pill">
             <span className="ax-dot" />
-            Alexi AI Call Center is live 24/7
+            {copy.pill}
           </span>
           <h1>
-            Flexible <span className="ax-grad">Plan Tiers</span>
+            {copy.title} <span className="ax-grad">{copy.accent}</span>
           </h1>
           <p className="ax-muted" style={{ maxWidth: "60ch", fontSize: "1.2rem" }}>
-            Three plans built for every business size and industry — from growing SMEs to large enterprises scaling across the region.
+            {copy.intro}
           </p>
           <a className="ax-btn" href="#savings">
-            See Your Value Unlocked
+            {copy.seeValue}
           </a>
         </div>
       </section>
 
-      <section aria-label="Plans" className="ax-section" style={{ paddingTop: 8, paddingBottom: 28 }}>
+      <section aria-label={copy.plansLabel} className="ax-section" style={{ paddingTop: 8, paddingBottom: 28 }}>
         <div className="ax-wrap ax-plans">
-          {PLANS.map((plan, index) => (
+          {plans.map((plan, index) => (
             <article key={plan.name} id={`plan-${index}`} className={index === result.index ? "ax-plan on" : "ax-plan"}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, minHeight: 48 }}>
                 <span className="ax-ico" style={{ marginBottom: 0 }} aria-hidden="true">
                   {index + 1}
                 </span>
-                {index === result.index ? <span className="ax-badge">Your recommended fit</span> : null}
+                {index === result.index ? <span className="ax-badge">{copy.recommended}</span> : null}
               </div>
               <h3 style={{ fontSize: "1.75rem" }}>{plan.name}</h3>
               <div style={{ borderBlock: "1px solid var(--ax-line)", padding: "20px 0" }}>
                 <div className="ax-num ax-grad">{money(plan.mins)}</div>
                 <div className="ax-muted" style={{ fontWeight: 600, marginTop: 4 }}>
-                  Call Minutes / Month
+                  {copy.minutesMonth}
                 </div>
                 <div className="ax-cap" aria-hidden="true">
                   <i className="lit" />
@@ -145,12 +99,12 @@ export function AlexiPricingPage() {
                 </div>
               </div>
               <p style={{ minHeight: 55 }}>
-                <span className="ax-k">Best For</span>
+                <span className="ax-k">{copy.bestFor}</span>
                 {plan.best}
               </p>
               <div>
                 <span className="ax-k" style={{ marginBottom: 12 }}>
-                  Includes
+                  {copy.includes}
                 </span>
                 <ul className="ax-list">
                   {plan.items.map((item) => (
@@ -168,15 +122,15 @@ export function AlexiPricingPage() {
         </div>
       </section>
 
-      <section aria-label="Go-live and support" className="ax-section" style={{ paddingTop: 28, paddingBottom: 80 }}>
+      <section aria-label={copy.goLiveLabel} className="ax-section" style={{ paddingTop: 28, paddingBottom: 80 }}>
         <div className="ax-wrap ax-promise">
           <div>
             <b aria-hidden="true">72h</b>
-            <p>A customer goes live within 72 hours after ZillionxAI confirms in writing that everything on the readiness list has arrived.</p>
+            <p>{copy.goLiveBody}</p>
           </div>
           <div>
             <b aria-hidden="true">24/7</b>
-            <p>24 hours a day, 7 days a week support – after Go-Live</p>
+            <p>{copy.supportBody}</p>
           </div>
         </div>
       </section>
@@ -185,17 +139,15 @@ export function AlexiPricingPage() {
         <div className="ax-wrap" style={{ display: "flex", flexDirection: "column", gap: 36 }}>
           <div style={{ maxWidth: 820, marginInline: "auto", textAlign: "center", display: "flex", flexDirection: "column", gap: 16, alignItems: "center" }}>
             <h2>
-              Value <span className="ax-grad">Unlocked</span>
+              {copy.valueTitle} <span className="ax-grad">{copy.valueAccent}</span>
             </h2>
-            <h3>See the savings and measure the outcome Alexi can deliver for your business.</h3>
-            <p className="ax-muted">
-              Customers see ROI from week one, and the curve only gets steeper as AI Front Desk fully augments your customer management and helps your business grow.
-            </p>
+            <h3>{copy.valueHead}</h3>
+            <p className="ax-muted">{copy.valueBody}</p>
           </div>
 
           <div style={{ textAlign: "center" }}>
-            <div className="ax-seg" role="group" aria-label="Industry presets">
-              {PRESETS.map((item, index) => (
+            <div className="ax-seg" role="group" aria-label={copy.presetsLabel}>
+              {copy.presets.map((item, index) => (
                 <button
                   key={item.label}
                   type="button"
@@ -215,10 +167,10 @@ export function AlexiPricingPage() {
 
           <div className="ax-studio">
             <div className="ax-side">
-              <h3>Your call operation</h3>
+              <h3>{copy.operation}</h3>
               <label style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <span className="ax-muted" style={{ fontSize: "0.94rem" }}>
-                  Current Human Call Agents
+                  {copy.agents}
                 </span>
                 <span className="ax-val">{agents}</span>
                 <input type="range" min={1} max={25} step={1} value={agents} onChange={(event) => { setAgents(Number(event.target.value)); setPreset(-1); }} />
@@ -229,7 +181,7 @@ export function AlexiPricingPage() {
               </label>
               <label style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <span className="ax-muted" style={{ fontSize: "0.94rem" }}>
-                  Average Monthly Salary per Bilingual Agent
+                  {copy.salary}
                 </span>
                 <span className="ax-val">AED {money(salary)}</span>
                 <input type="range" min={4500} max={12000} step={100} value={salary} onChange={(event) => setSalary(Number(event.target.value))} />
@@ -240,9 +192,9 @@ export function AlexiPricingPage() {
               </label>
               <label style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <span className="ax-muted" style={{ fontSize: "0.94rem" }}>
-                  Monthly Inbound & Outbound Call Volume
+                  {copy.volume}
                 </span>
-                <span className="ax-val">{money(calls)} calls/mo</span>
+                <span className="ax-val">{money(calls)} {copy.callsMo}</span>
                 <input type="range" min={1000} max={30000} step={500} value={calls} onChange={(event) => { setCalls(Number(event.target.value)); setPreset(-1); }} />
                 <span className="ax-ends">
                   <span>1,000</span>
@@ -250,11 +202,11 @@ export function AlexiPricingPage() {
                 </span>
               </label>
               <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 12, borderTop: "1px solid var(--ax-line)", paddingTop: 18 }}>
-                <button type="button" role="switch" className="ax-switch" aria-checked={overhead} aria-label="Include UAE Overhead Costs (+25%)" onClick={() => setOverhead((value) => !value)}>
+                <button type="button" role="switch" className="ax-switch" aria-checked={overhead} aria-label={copy.overhead} onClick={() => setOverhead((value) => !value)}>
                   <i />
                 </button>
-                <span style={{ fontWeight: 600, lineHeight: 1.35 }}>Include UAE Overhead Costs (+25%)</span>
-                <button type="button" className="ax-info" aria-label="What UAE overhead costs include" aria-expanded={tip} onClick={() => setTip((value) => !value)}>
+                <span style={{ fontWeight: 600, lineHeight: 1.35 }}>{copy.overhead}</span>
+                <button type="button" className="ax-info" aria-label={copy.overheadInfo} aria-expanded={tip} onClick={() => setTip((value) => !value)}>
                   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
                     <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
                     <circle cx="12" cy="8" r="1.15" fill="currentColor" />
@@ -263,32 +215,32 @@ export function AlexiPricingPage() {
                 </button>
                 {tip ? (
                   <div role="tooltip" className="ax-tip">
-                    Includes UAE employment visas, medical insurance, Emirates ID, gratuity accrual, and office desk space (avg. AED 7,500–11,000/mo for 5 staff).
+                    {copy.overheadTip}
                   </div>
                 ) : null}
               </div>
               <button type="button" onClick={reset} style={{ alignSelf: "flex-start", minHeight: 44, background: "none", border: 0, padding: 0, color: "#b6bdff", textDecoration: "underline", font: "inherit", fontSize: "0.92rem", cursor: "pointer" }}>
-                Reset to 5-Agent UAE Benchmark
+                {copy.reset}
               </button>
             </div>
 
             <div className="ax-side ax-result">
               <div aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <span className="ax-muted">Estimated Net Annual Savings</span>
+                  <span className="ax-muted">{copy.savings}</span>
                   {result.save > 0 ? (
                     <div>
                       <span style={{ font: "700 clamp(2.8rem, 6vw, 4.6rem)/1.05 'Bricolage Grotesque', sans-serif", letterSpacing: "-0.035em" }}>
                         <span style={{ fontSize: "0.42em", letterSpacing: 0, color: "#b6bdff" }}>AED </span>
                         {money(result.save)}
                       </span>{" "}
-                      <span className="ax-muted">/ year</span>
+                      <span className="ax-muted">{copy.perYear}</span>
                     </div>
                   ) : (
                     <>
-                      <h3 style={{ fontSize: "2rem" }}>No direct cost saving at these inputs</h3>
+                      <h3 style={{ fontSize: "2rem" }}>{copy.noSaveTitle}</h3>
                       <p className="ax-muted" style={{ fontSize: "0.95rem" }}>
-                        Alexi can still add 24/7 coverage. Submit the discovery form and we’ll tailor an estimate.
+                        {copy.noSaveBody}
                       </p>
                     </>
                   )}
@@ -297,16 +249,16 @@ export function AlexiPricingPage() {
                   <div className="ax-ring" style={{ background: `conic-gradient(#5fe3b0 ${result.pct}%, rgba(255,255,255,.1) 0)` }}>
                     <span>
                       <strong>{result.save > 0 ? `${result.pct}%` : "—"}</strong>
-                      Cost Reduction
+                      {copy.costReduction}
                     </span>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start" }}>
                     <span className="ax-pill" style={{ color: "#eef1fb" }}>
                       <span className="ax-dot" />
-                      Live within 72 hours
+                      {copy.live72}
                     </span>
                     <span className="ax-muted" style={{ fontSize: "0.84rem" }}>
-                      An estimate based on your inputs, not a guarantee.
+                      {copy.estimateNote}
                     </span>
                   </div>
                 </div>
@@ -315,32 +267,32 @@ export function AlexiPricingPage() {
                 <div className="ax-tile">
                   <span className="ax-ico" style={{ marginBottom: 0 }}>◷</span>
                   <div>
-                    <span className="ax-muted">Coverage Expansion</span>
-                    <strong>3× Longer</strong>
-                    <span className="ax-muted">24/7 after-hours and weekend capture</span>
+                    <span className="ax-muted">{copy.coverage}</span>
+                    <strong>{copy.coverageValue}</strong>
+                    <span className="ax-muted">{copy.coverageNote}</span>
                   </div>
                 </div>
                 <div className="ax-tile">
                   <span className="ax-ico" style={{ marginBottom: 0 }}>☎</span>
                   <div>
-                    <span className="ax-muted">Recovered Missed Calls</span>
-                    <strong>~{money(result.missed)} / mo</strong>
-                    <span className="ax-muted">Estimated</span>
+                    <span className="ax-muted">{copy.missed}</span>
+                    <strong>~{money(result.missed)} {copy.perMonth}</strong>
+                    <span className="ax-muted">{copy.estimated}</span>
                   </div>
                 </div>
                 <div className="ax-tile">
                   <span className="ax-ico" style={{ marginBottom: 0 }}>✓</span>
                   <div>
-                    <span className="ax-muted">Recommended Plan</span>
+                    <span className="ax-muted">{copy.recommendedPlan}</span>
                     <strong>Alexi {result.plan.name}</strong>
                     <a href={`#plan-${result.index}`} style={{ color: "#b6bdff", textDecoration: "underline" }}>
-                      See this plan
+                      {copy.seePlan}
                     </a>
                   </div>
                 </div>
               </div>
               <button type="button" className="ax-btn ax-btn-primary" style={{ minHeight: 58 }} onClick={() => setOpen(true)}>
-                Submit your discovery form to unlock a personalized walkthrough
+                {copy.discoveryCta}
               </button>
             </div>
           </div>

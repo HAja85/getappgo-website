@@ -4,7 +4,8 @@ import { BrandLogo } from "@/components/navigation/BrandLogo";
 import { useDemo } from "@/components/contact/DemoProvider";
 import { Icon } from "@/components/zillion/Icon";
 import { LanguageSwitch } from "@/components/zillion/LanguageSwitch";
-import { useCopy } from "@/i18n/LanguageProvider";
+import { catalogUi } from "@/content/catalog-ui";
+import { useCopy, useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/cn";
 
 type NavKey = "alexi" | "pricing" | "dtaas" | "company";
@@ -131,7 +132,7 @@ export function FloatingNav() {
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center p-4">
       <div ref={wrapRef} className="pointer-events-auto relative w-full max-w-7xl 2xl:max-w-[1500px] min-[1700px]:max-w-[1650px]">
         <nav
-          aria-label="Main"
+          aria-label={catalogUi[useLanguage().lang].mainNav}
           className={cn(
             "relative flex items-center justify-between rounded-full transition-all duration-500 ease-in-out",
             scrolled

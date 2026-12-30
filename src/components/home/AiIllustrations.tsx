@@ -1,16 +1,18 @@
 import { Icon } from "@/components/zillion/Icon";
-import { useCopy } from "@/i18n/LanguageProvider";
+import { catalogUi } from "@/content/catalog-ui";
+import { useCopy, useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/cn";
 
 /** Hand-built product illustrations for the three AI slides (no stock imagery). */
 
 export function ChatIllustration() {
   const { illus } = useCopy().ai;
+  const ui = catalogUi[useLanguage().lang];
   return (
     <div className="relative flex h-full w-full items-center justify-center bg-gradient-to-br from-[#ecfdf5] via-[#f0fdf4] to-[#dcfce7] p-6">
       <div aria-hidden="true" className="absolute top-8 left-8 hidden rounded-2xl bg-white/90 p-3 text-xs font-semibold text-slate-600 shadow-md md:block">
         <span className="flex items-center gap-2">
-          <Icon name="checkCircle" size={16} className="text-green-600" /> AR · EN
+          <Icon name="checkCircle" size={16} className="text-green-600" /> {ui.langChip}
         </span>
       </div>
       <div aria-hidden="true" className="absolute bottom-8 left-8 hidden items-end gap-1 rounded-2xl bg-white/90 p-3 shadow-md md:flex">
@@ -93,12 +95,13 @@ export function HubIllustration() {
 
 export function FlowIllustration() {
   const { illus } = useCopy().ai;
+  const ui = catalogUi[useLanguage().lang];
   return (
     <div className="relative flex h-full w-full items-center justify-center bg-gradient-to-br from-[#eff6ff] via-[#f0f9ff] to-[#dbeafe] p-6">
       <div className="w-full max-w-[380px] rounded-3xl bg-white p-5 shadow-2xl">
         <div className="flex items-center justify-between">
           <p className="font-heading text-base font-bold text-slate-900">{illus.flowTitle}</p>
-          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700">AUTO</span>
+          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700">{ui.autoChip}</span>
         </div>
         <ol className="mt-4 flex flex-col gap-3">
           {illus.flow.map((item) => (
