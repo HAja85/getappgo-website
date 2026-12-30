@@ -120,9 +120,9 @@
   margin: 0;
 }
 .ax-video-block { width: 100%; min-width: 0; }
-.ax-video-heading {
+.alexi h2.ax-video-heading {
   margin: 0 0 14px;
-  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-size: clamp(0.92rem, 1.45vw, 1.2rem);
   line-height: 1.25;
 }
 .ax-video-stage { position: relative; width: 100%; min-width: 0; }
@@ -379,15 +379,24 @@
   color: #b6bdff;
 }
 
-.ax-steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-.ax-step {
-  padding: 38px 34px;
-  border: 1px solid var(--ax-line);
-  border-radius: 26px;
-  background: var(--ax-bg2);
-}
+.ax-steps { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--ax-line); border-radius: 26px; overflow: hidden; background: var(--ax-bg2); }
+.ax-step { padding: 38px 34px; border-inline-end: 1px solid var(--ax-line); }
+.ax-step:last-child { border-inline-end: 0; }
 .ax-step .n { font: 700 3.4rem var(--ax-display); color: transparent; -webkit-text-stroke: 1px rgba(155, 140, 255, 0.6); line-height: 1; margin-bottom: 22px; }
 .ax-step p { color: var(--ax-muted); margin-top: 10px; font-size: 0.98rem; }
+.ax-how-follow {
+  margin-top: clamp(28px, 4vw, 44px);
+  max-width: 760px;
+}
+.ax-how-follow h3 {
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  line-height: 1.25;
+}
+.ax-how-follow p {
+  color: var(--ax-muted);
+  margin-top: 12px;
+  font-size: 0.98rem;
+}
 
 .ax-uses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .ax-use { padding: 26px; border-radius: 16px; border: 1px solid var(--ax-line); background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent); }
@@ -829,12 +838,15 @@
   .ax-steps { grid-template-columns: 1fr 1fr; }
   .ax-card-wide { grid-column: span 2; }
   .ax-uses { grid-template-columns: 1fr 1fr; }
+  .ax-step { border-inline-end: 0; border-bottom: 1px solid var(--ax-line); }
+  .ax-step:last-child { border-bottom: 0; }
   .ax-board header,
   .ax-row { grid-template-columns: 1.2fr 0.9fr 0.9fr; padding: 14px; }
 }
 @media (max-width: 640px) {
   .alexi { font-size: 16px; }
   .alexi h1.ax-hero-points { font-size: clamp(0.78rem, 3.4vw, 0.95rem); }
+  .alexi h2.ax-video-heading { font-size: clamp(0.68rem, 2.6vw, 0.78rem); }
   .ax-hero-points span + span::before { margin: 0 5px; }
   .ax-video { border-radius: 18px; }
   .ax-video-icon { width: 64px; height: 64px; }
