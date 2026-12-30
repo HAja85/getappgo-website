@@ -14,6 +14,7 @@ export type AlexiHomeCopy = {
   seoTitle: string;
   seoDescription: string;
   videoTitle: string;
+  videoHeading: string;
   videoPlayer: string;
   playVideo: string;
   enlarge: string;
@@ -143,6 +144,7 @@ const homeEn: AlexiHomeCopy = {
   seoTitle: "Alexi | AI Front Desk and Call Center",
   seoDescription: "Alexi's AI Call Center answers, qualifies, books and follows up on every call, around the clock, and hands off to your team when it matters.",
   videoTitle: "Alexi AI Call Center video",
+  videoHeading: "Watch Alexi in Action",
   videoPlayer: "Video player",
   playVideo: "Play video",
   enlarge: "Enlarge",
@@ -337,6 +339,7 @@ const homeAr: AlexiHomeCopy = {
   seoTitle: "أليكسي | مكتب الاستقبال ومركز الاتصال بالذكاء الاصطناعي",
   seoDescription: "يرد مركز اتصال Alexi بالذكاء الاصطناعي على كل مكالمة، ويؤهل ويحجز ويتابع على مدار الساعة، ثم يحوّل المكالمة إلى فريقك حين يلزم.",
   videoTitle: "فيديو مركز اتصال Alexi بالذكاء الاصطناعي",
+  videoHeading: "شاهد Alexi أثناء العمل",
   videoPlayer: "مشغّل الفيديو",
   playVideo: "تشغيل الفيديو",
   enlarge: "تكبير",

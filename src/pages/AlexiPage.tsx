@@ -6,16 +6,18 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { readHoneypot, submitDemoRequest } from "@/lib/leads/submit";
 import "@/styles/alexi.css";
 
-const DRIVE_VIDEO_ID = "1hIoGVu6g5LukzBYwyLCUmoJBpUezmKiP";
-const DRIVE_PREVIEW = `https://drive.google.com/file/d/${DRIVE_VIDEO_ID}/preview`;
+const DRIVE_VIDEO_ID = {
+  en: "1hIoGVu6g5LukzBYwyLCUmoJBpUezmKiP",
+  ar: "1DTNtqjymtbJkQsSk25uwXmZPB4pIuiqw",
+} as const;
 
 const emptyLead = { name: "", company: "", email: "", phone: "", intent: "demo" as "demo" | "expert", message: "" };
 
-function DriveVideoFrame({ title }: { title: string }) {
+function DriveVideoFrame({ title, videoId }: { title: string; videoId: string }) {
   return (
     <iframe
       title={title}
-      src={DRIVE_PREVIEW}
+      src={`https://drive.google.com/file/d/${videoId}/preview`}
       allow="autoplay; encrypted-media"
       referrerPolicy="no-referrer"
       sandbox="allow-scripts allow-same-origin allow-presentation"
@@ -46,51 +48,54 @@ function ProductVideo() {
   const showTheater = expanded && play;
 
   return (
-    <div
-      className={`ax-video-stage${showTheater ? " ax-video-stage--expanded" : ""}`}
-      role={showTheater ? "dialog" : undefined}
-      aria-modal={showTheater ? true : undefined}
-      aria-label={showTheater ? copy.videoPlayer : undefined}
-    >
-      <div className="ax-video-theater-grid">
-        <div className={`ax-video${play ? " ax-video--playing" : ""}`}>
-          {play ? (
-            <>
-              <DriveVideoFrame title={copy.videoTitle} />
-              <button
-                type="button"
-                className="ax-video-tool ax-video-tool-enlarge"
-                aria-expanded={expanded}
-                aria-label={expanded ? copy.exitEnlarged : copy.enlargeVideo}
-                onClick={() => setExpanded((current) => !current)}
-              >
-                {expanded ? copy.shrink : copy.enlarge}
+    <div className="ax-video-block">
+      <h2 className="ax-video-heading">{copy.videoHeading}</h2>
+      <div
+        className={`ax-video-stage${showTheater ? " ax-video-stage--expanded" : ""}`}
+        role={showTheater ? "dialog" : undefined}
+        aria-modal={showTheater ? true : undefined}
+        aria-label={showTheater ? copy.videoPlayer : undefined}
+      >
+        <div className="ax-video-theater-grid">
+          <div className={`ax-video${play ? " ax-video--playing" : ""}`}>
+            {play ? (
+              <>
+                <DriveVideoFrame title={copy.videoHeading} videoId={DRIVE_VIDEO_ID[lang]} />
+                <button
+                  type="button"
+                  className="ax-video-tool ax-video-tool-enlarge"
+                  aria-expanded={expanded}
+                  aria-label={expanded ? copy.exitEnlarged : copy.enlargeVideo}
+                  onClick={() => setExpanded((current) => !current)}
+                >
+                  {expanded ? copy.shrink : copy.enlarge}
+                </button>
+              </>
+            ) : (
+              <button type="button" className="ax-video-play" onClick={() => setPlay(true)}>
+                <span className="ax-video-icon" aria-hidden="true">
+                  ▶
+                </span>
+                <span>{copy.playVideo}</span>
               </button>
-            </>
-          ) : (
-            <button type="button" className="ax-video-play" onClick={() => setPlay(true)}>
-              <span className="ax-video-icon" aria-hidden="true">
-                ▶
-              </span>
-              <span>{copy.playVideo}</span>
-            </button>
-          )}
+            )}
+          </div>
+          {showTheater ? (
+            <aside className="ax-video-theater-side">
+              <p className="ax-k">{copy.productOverview}</p>
+              <h2>{copy.videoSidebar.title}</h2>
+              <p>{copy.videoSidebar.body}</p>
+              <ul>
+                {copy.videoSidebar.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+              <a className="ax-btn" href="#product" onClick={() => setExpanded(false)}>
+                {copy.exploreFeatures}
+              </a>
+            </aside>
+          ) : null}
         </div>
-        {showTheater ? (
-          <aside className="ax-video-theater-side">
-            <p className="ax-k">{copy.productOverview}</p>
-            <h2>{copy.videoSidebar.title}</h2>
-            <p>{copy.videoSidebar.body}</p>
-            <ul>
-              {copy.videoSidebar.points.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
-            <a className="ax-btn" href="#product" onClick={() => setExpanded(false)}>
-              {copy.exploreFeatures}
-            </a>
-          </aside>
-        ) : null}
       </div>
     </div>
   );
@@ -295,12 +300,12 @@ export function AlexiPage() {
                 <p>{step.body}</p>
               </div>
             ))}
-          </div>
-          <div className="ax-step ax-step-follow">
-            <div className="n">4</div>
-            <h3>{copy.followTitle}</h3>
-            <p>{copy.followBody}</p>
-            <p>{copy.followSupport}</p>
+            <div className="ax-step">
+              <div className="n">4</div>
+              <h3>{copy.followTitle}</h3>
+              <p>{copy.followBody}</p>
+              <p>{copy.followSupport}</p>
+            </div>
           </div>
         </div>
       </section>
