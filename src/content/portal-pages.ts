@@ -569,16 +569,16 @@ export const portalAr: typeof portalEn = {
   },
   officePage: {
     seoTitle: "موقع المكتب",
-    seoDescription: "مكتب ZillionxAI على Sheikh Zayed Road في Dubai.",
+    seoDescription: "مكتب ZillionxAI على شارع الشيخ زايد في دبي.",
     hero: {
       badge: "المكتب",
-      title: "Sheikh Zayed Road،",
-      accent: "Dubai",
-      body: "مكتب ZillionxAI على Sheikh Zayed Road في Dubai. دبوس الخريطة يشير إلى الطريق.",
+      title: "شارع الشيخ زايد،",
+      accent: "دبي",
+      body: "مكتب ZillionxAI على شارع الشيخ زايد في دبي. دبوس الخريطة يشير إلى الطريق.",
     },
     addressLabel: "العنوان",
-    address: "Sheikh Zayed Road, Dubai",
-    mapTitle: "خريطة Sheikh Zayed Road, Dubai",
+    address: "شارع الشيخ زايد، دبي",
+    mapTitle: "خريطة شارع الشيخ زايد، دبي",
     note: "سيُضاف رقم المبنى أو الجناح هنا عند تأكيده. هذا الدبوس للطريق نفسه.",
   },
   partnerPage: {
@@ -597,13 +597,13 @@ export const portalAr: typeof portalEn = {
     diagram: {
       title: "شبكة الشركاء العالمية",
       nodes: [
-        { title: "Channel / VAR", body: "يعيد بيع SaaS ويملك خطوط SIP" },
-        { title: "Technology", body: "يدمج واجهات API مع CRM محلي" },
-        { title: "Marketing", body: "يحيل مسارات B2B مؤهلة" },
+        { title: "القناة / موزّع القيمة المضافة", body: "يعيد بيع SaaS ويملك خطوط SIP" },
+        { title: "التقنية", body: "يدمج واجهات API مع CRM محلي" },
+        { title: "التسويق", body: "يحيل مسارات B2B مؤهلة" },
       ],
     },
     diagramAlt:
-      "شبكة الشركاء العالمية. Channel / VAR يعيد بيع SaaS ويملك خطوط SIP. Technology يدمج واجهات API مع CRM محلي. Marketing يحيل مسارات B2B مؤهلة.",
+      "شبكة الشركاء العالمية. القناة / موزّع القيمة المضافة يعيد بيع SaaS ويملك خطوط SIP. التقنية تدمج واجهات API مع CRM محلي. التسويق يحيل مسارات B2B مؤهلة.",
     rulesTitle: "القواعد القانونية العامة وحقوق الأصول",
     principles: [
       {

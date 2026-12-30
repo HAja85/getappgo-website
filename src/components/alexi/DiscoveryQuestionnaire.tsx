@@ -1,27 +1,8 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { discoveryAnswerKeys, formatDiscoveryPlain } from "@/content/alexi-questionnaire";
+import { discoveryCopy, type DiscoveryCopy } from "@/content/discovery-copy";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { readHoneypot, submitDemoRequest } from "@/lib/leads/submit";
-
-const STEPS = [
-  { key: "1", label: "Your details" },
-  { key: "A", label: "Company" },
-  { key: "B", label: "Calls and volume" },
-  { key: "C", label: "Sample calls" },
-  { key: "D", label: "How your agents work" },
-  { key: "E", label: "Knowledge base" },
-  { key: "F", label: "Systems and integrations" },
-  { key: "G", label: "Compliance and data" },
-  { key: "H", label: "Goals and project" },
-] as const;
-
-const GOALS = ["More calls resolved without a human", "Shorter waiting time", "Higher customer satisfaction", "Lower cost per call"] as const;
-const HOURS = ["24x7", "Fixed hours", "Not sure"] as const;
-const DIRECTIONS = ["Inbound", "Outbound", "Both"] as const;
-const PURPOSES = ["Reminders", "Collections", "Feedback", "Sales", "Other"] as const;
-const VERIFY = ["OTP", "Account number", "Date of birth", "Registered mobile number", "None"] as const;
-const YES_NO = ["Yes", "No", "Not sure"] as const;
-const VOICES = ["Female", "Male"] as const;
-const TONES = ["Formal", "Friendly"] as const;
 
 type Draft = {
   company: string;
@@ -194,9 +175,13 @@ function emailOk(value: string) {
   return /^\S+@\S+\.\S+$/.test(value.trim());
 }
 
-function emailOrUnsure(value: string) {
+function unsure(value: string) {
   const text = value.trim();
-  return /^not sure$/i.test(text) || emailOk(text);
+  return /^not sure$/i.test(text) || text === "غير متأكد";
+}
+
+function emailOrUnsure(value: string) {
+  return unsure(value) || emailOk(value.trim());
 }
 
 function phoneOk(value: string) {
@@ -204,13 +189,12 @@ function phoneOk(value: string) {
 }
 
 function phoneOrUnsure(value: string) {
-  const text = value.trim();
-  return /^not sure$/i.test(text) || phoneOk(text);
+  return unsure(value) || phoneOk(value.trim());
 }
 
 function urlOrUnsure(value: string) {
   const text = value.trim();
-  if (/^not sure$/i.test(text)) return true;
+  if (unsure(text)) return true;
   try {
     const url = new URL(text);
     return url.protocol === "http:" || url.protocol === "https:";
@@ -223,13 +207,13 @@ function problem(step: number, id: string, ok: boolean, message: string): Proble
   return ok ? null : { step, id, message };
 }
 
-function shareProblem(step: number, id: string, files: string, link: string): Problem | null {
+function shareProblem(step: number, id: string, files: string, link: string, copy: DiscoveryCopy): Problem | null {
   const trimmed = link.trim();
   if (trimmed && !urlOrUnsure(trimmed)) {
-    return { step, id, message: "Enter a link starting with https://, or type Not sure." };
+    return { step, id, message: copy.errors.link };
   }
   if (!files.trim() && !trimmed) {
-    return { step, id, message: "Add a file or a link. If you cannot share either, type Not sure." };
+    return { step, id, message: copy.errors.share };
   }
   return null;
 }
@@ -312,99 +296,100 @@ function buildAnswers(draft: Draft, quote: DiscoveryQuote): Record<string, strin
   };
 }
 
-function validateStep(draft: Draft, step: number): Problem | null {
+function validateStep(draft: Draft, step: number, copy: DiscoveryCopy): Problem | null {
+  const err = copy.errors;
   if (step === 0) {
     return (
-      problem(0, "dq-company", textOk(draft.company), "Please enter the company name.") ||
-      problem(0, "dq-name", textOk(draft.name), "Please enter your name.") ||
-      problem(0, "dq-role", textOk(draft.role), "Please enter your role.") ||
-      problem(0, "dq-email", emailOk(draft.email), "Please enter a valid work email.") ||
-      problem(0, "dq-phone", phoneOk(draft.phone), "Please enter a phone number.") ||
-      problem(0, "dq-date", Boolean(draft.date), "Please enter the date.")
+      problem(0, "dq-company", textOk(draft.company), err.company) ||
+      problem(0, "dq-name", textOk(draft.name), err.name) ||
+      problem(0, "dq-role", textOk(draft.role), err.role) ||
+      problem(0, "dq-email", emailOk(draft.email), err.email) ||
+      problem(0, "dq-phone", phoneOk(draft.phone), err.phone) ||
+      problem(0, "dq-date", Boolean(draft.date), err.date)
     );
   }
   if (step === 1) {
     return (
-      problem(1, "dq-a1", textOk(draft.a1), "Please answer A1. If you're unsure, write Not sure.") ||
-      problem(1, "dq-a2", urlOrUnsure(draft.a2), "Enter the website, or type Not sure.") ||
-      problem(1, "dq-a3", textOk(draft.a3), "Please answer A3. If you're unsure, write Not sure.")
+      problem(1, "dq-a1", textOk(draft.a1), err.a1) ||
+      problem(1, "dq-a2", urlOrUnsure(draft.a2), err.a2) ||
+      problem(1, "dq-a3", textOk(draft.a3), err.a3)
     );
   }
   if (step === 2) {
     return (
-      problem(2, "dq-b1", textOk(draft.b1), "Please answer B1. If you're unsure, write Not sure.") ||
-      problem(2, "dq-b2", textOk(draft.b2), "Please answer B2. If you're unsure, write Not sure.") ||
-      problem(2, "dq-b3", textOk(draft.b3), "Please answer B3. If you're unsure, write Not sure.") ||
-      problem(2, "dq-b4", textOk(draft.b4), "Please answer B4. If you're unsure, write Not sure.") ||
-      problem(2, "dq-hours", Boolean(draft.hours), "Choose the working hours.") ||
-      problem(2, "dq-hours-detail", draft.hours !== "Fixed hours" || textOk(draft.hoursDetail), "Enter the fixed hours and time zone, or type Not sure.") ||
-      problem(2, "dq-direction", Boolean(draft.direction), "Choose inbound, outbound, or both.") ||
-      problem(2, "dq-purposes", draft.direction === "Inbound" || draft.purposes.length > 0, "Choose what outbound calls are for.") ||
-      problem(2, "dq-b7", textOk(draft.b7), "Please answer B7. If you're unsure, write Not sure.") ||
-      problem(2, "dq-b8", textOk(draft.b8), "Please answer B8. If you're unsure, write Not sure.")
+      problem(2, "dq-b1", textOk(draft.b1), err.b1) ||
+      problem(2, "dq-b2", textOk(draft.b2), err.b2) ||
+      problem(2, "dq-b3", textOk(draft.b3), err.b3) ||
+      problem(2, "dq-b4", textOk(draft.b4), err.b4) ||
+      problem(2, "dq-hours", Boolean(draft.hours), err.hours) ||
+      problem(2, "dq-hours-detail", draft.hours !== "Fixed hours" || textOk(draft.hoursDetail), err.hoursDetail) ||
+      problem(2, "dq-direction", Boolean(draft.direction), err.direction) ||
+      problem(2, "dq-purposes", draft.direction === "Inbound" || draft.purposes.length > 0, err.purposes) ||
+      problem(2, "dq-b7", textOk(draft.b7), err.b7) ||
+      problem(2, "dq-b8", textOk(draft.b8), err.b8)
     );
   }
   if (step === 3) {
-    return shareProblem(3, "dq-c1-link", draft.c1Files, draft.c1Link) || problem(3, "dq-c2", textOk(draft.c2), "Please answer C2. If you're unsure, write Not sure.");
+    return shareProblem(3, "dq-c1-link", draft.c1Files, draft.c1Link, copy) || problem(3, "dq-c2", textOk(draft.c2), err.c2);
   }
   if (step === 4) {
     return (
-      problem(4, "dq-d1", textOk(draft.d1), "Please answer D1. If you're unsure, write Not sure.") ||
-      problem(4, "dq-d2", textOk(draft.d2), "Please answer D2. If you're unsure, write Not sure.") ||
-      problem(4, "dq-verify", draft.verify.length > 0 || textOk(draft.verifyOther), "Choose how agents verify the caller, or describe it.") ||
-      problem(4, "dq-d4", textOk(draft.d4), "Please answer D4. If you're unsure, write Not sure.") ||
-      problem(4, "dq-d5", textOk(draft.d5), "Please answer D5. If you're unsure, write Not sure.")
+      problem(4, "dq-d1", textOk(draft.d1), err.d1) ||
+      problem(4, "dq-d2", textOk(draft.d2), err.d2) ||
+      problem(4, "dq-verify", draft.verify.length > 0 || textOk(draft.verifyOther), err.verify) ||
+      problem(4, "dq-d4", textOk(draft.d4), err.d4) ||
+      problem(4, "dq-d5", textOk(draft.d5), err.d5)
     );
   }
   if (step === 5) {
     return (
-      shareProblem(5, "dq-e1-link", draft.e1Files, draft.e1Link) ||
-      shareProblem(5, "dq-e2-link", draft.e2Files, draft.e2Link) ||
-      shareProblem(5, "dq-e3-link", draft.e3Files, draft.e3Link) ||
-      shareProblem(5, "dq-e4-link", draft.e4Files, draft.e4Link) ||
-      problem(5, "dq-e5", textOk(draft.e5), "Please answer E5. If you're unsure, write Not sure.")
+      shareProblem(5, "dq-e1-link", draft.e1Files, draft.e1Link, copy) ||
+      shareProblem(5, "dq-e2-link", draft.e2Files, draft.e2Link, copy) ||
+      shareProblem(5, "dq-e3-link", draft.e3Files, draft.e3Link, copy) ||
+      shareProblem(5, "dq-e4-link", draft.e4Files, draft.e4Link, copy) ||
+      problem(5, "dq-e5", textOk(draft.e5), err.e5)
     );
   }
   if (step === 6) {
     return (
-      problem(6, "dq-f1-provider", textOk(draft.f1Provider), "Name the telephony provider, or type Not sure.") ||
-      problem(6, "dq-f1-numbers", textOk(draft.f1Numbers), "Enter the phone numbers, or type Not sure.") ||
-      problem(6, "dq-ivr", Boolean(draft.ivr), "Choose whether you use an IVR menu.") ||
-      problem(6, "dq-f2", textOk(draft.f2), "Please answer F2. If you're unsure, write Not sure.") ||
-      problem(6, "dq-api", Boolean(draft.api), "Choose whether API or sandbox access is available.") ||
-      problem(6, "dq-f4-name", textOk(draft.f4Name), "Enter the technical contact's name, or type Not sure.") ||
-      problem(6, "dq-f4-role", textOk(draft.f4Role), "Enter the technical contact's role, or type Not sure.") ||
-      problem(6, "dq-f4-email", emailOrUnsure(draft.f4Email), "Enter the technical contact's email, or type Not sure.") ||
-      problem(6, "dq-f4-phone", phoneOrUnsure(draft.f4Phone), "Enter the technical contact's phone, or type Not sure.")
+      problem(6, "dq-f1-provider", textOk(draft.f1Provider), err.provider) ||
+      problem(6, "dq-f1-numbers", textOk(draft.f1Numbers), err.numbers) ||
+      problem(6, "dq-ivr", Boolean(draft.ivr), err.ivr) ||
+      problem(6, "dq-f2", textOk(draft.f2), err.f2) ||
+      problem(6, "dq-api", Boolean(draft.api), err.api) ||
+      problem(6, "dq-f4-name", textOk(draft.f4Name), err.f4Name) ||
+      problem(6, "dq-f4-role", textOk(draft.f4Role), err.f4Role) ||
+      problem(6, "dq-f4-email", emailOrUnsure(draft.f4Email), err.f4Email) ||
+      problem(6, "dq-f4-phone", phoneOrUnsure(draft.f4Phone), err.f4Phone)
     );
   }
   if (step === 7) {
     return (
-      problem(7, "dq-disclosure", Boolean(draft.disclosure), "Choose whether callers hear a disclosure today.") ||
-      problem(7, "dq-g2", textOk(draft.g2), "Please answer G2. If you're unsure, write Not sure.") ||
-      problem(7, "dq-g3", textOk(draft.g3), "Please answer G3. If you're unsure, write Not sure.") ||
-      problem(7, "dq-g4", textOk(draft.g4), "Please answer G4. If you're unsure, write Not sure.")
+      problem(7, "dq-disclosure", Boolean(draft.disclosure), err.disclosure) ||
+      problem(7, "dq-g2", textOk(draft.g2), err.g2) ||
+      problem(7, "dq-g3", textOk(draft.g3), err.g3) ||
+      problem(7, "dq-g4", textOk(draft.g4), err.g4)
     );
   }
   return (
-    problem(8, "dq-goals", draft.goals.length > 0 || textOk(draft.goalOther), "Choose a goal, or write another one.") ||
-    problem(8, "dq-h2-resolved", textOk(draft.h2Resolved), "Enter the current resolved-without-a-human figure, or Not sure.") ||
-    problem(8, "dq-h2-wait", textOk(draft.h2Wait), "Enter the average waiting time, or Not sure.") ||
-    problem(8, "dq-h2-csat", textOk(draft.h2Csat), "Enter the customer satisfaction score, or Not sure.") ||
-    problem(8, "dq-h2-cost", textOk(draft.h2Cost), "Enter the cost per call, or Not sure.") ||
-    problem(8, "dq-voice", Boolean(draft.voice), "Choose a voice.") ||
-    problem(8, "dq-tone", Boolean(draft.tone), "Choose a tone.") ||
-    problem(8, "dq-agent-name", textOk(draft.agentName), "Enter the agent name, or type Not sure.") ||
-    problem(8, "dq-greeting", textOk(draft.greeting), "Enter the greeting line, or type Not sure.") ||
-    problem(8, "dq-dm-name", textOk(draft.dmName), "Enter the decision maker's name, or type Not sure.") ||
-    problem(8, "dq-dm-role", textOk(draft.dmRole), "Enter the decision maker's role, or type Not sure.") ||
-    problem(8, "dq-dm-email", emailOrUnsure(draft.dmEmail), "Enter the decision maker's email, or type Not sure.") ||
-    problem(8, "dq-dm-phone", phoneOrUnsure(draft.dmPhone), "Enter the decision maker's phone, or type Not sure.") ||
-    problem(8, "dq-day-name", textOk(draft.dayName), "Enter the day-to-day contact's name, or type Not sure.") ||
-    problem(8, "dq-day-role", textOk(draft.dayRole), "Enter the day-to-day contact's role, or type Not sure.") ||
-    problem(8, "dq-day-email", emailOrUnsure(draft.dayEmail), "Enter the day-to-day contact's email, or type Not sure.") ||
-    problem(8, "dq-day-phone", phoneOrUnsure(draft.dayPhone), "Enter the day-to-day contact's phone, or type Not sure.") ||
-    problem(8, "dq-h5", textOk(draft.h5), "Please answer H5. If you're unsure, write Not sure.")
+    problem(8, "dq-goals", draft.goals.length > 0 || textOk(draft.goalOther), err.goals) ||
+    problem(8, "dq-h2-resolved", textOk(draft.h2Resolved), err.h2Resolved) ||
+    problem(8, "dq-h2-wait", textOk(draft.h2Wait), err.h2Wait) ||
+    problem(8, "dq-h2-csat", textOk(draft.h2Csat), err.h2Csat) ||
+    problem(8, "dq-h2-cost", textOk(draft.h2Cost), err.h2Cost) ||
+    problem(8, "dq-voice", Boolean(draft.voice), err.voice) ||
+    problem(8, "dq-tone", Boolean(draft.tone), err.tone) ||
+    problem(8, "dq-agent-name", textOk(draft.agentName), err.agentName) ||
+    problem(8, "dq-greeting", textOk(draft.greeting), err.greeting) ||
+    problem(8, "dq-dm-name", textOk(draft.dmName), err.dmName) ||
+    problem(8, "dq-dm-role", textOk(draft.dmRole), err.dmRole) ||
+    problem(8, "dq-dm-email", emailOrUnsure(draft.dmEmail), err.dmEmail) ||
+    problem(8, "dq-dm-phone", phoneOrUnsure(draft.dmPhone), err.dmPhone) ||
+    problem(8, "dq-day-name", textOk(draft.dayName), err.dayName) ||
+    problem(8, "dq-day-role", textOk(draft.dayRole), err.dayRole) ||
+    problem(8, "dq-day-email", emailOrUnsure(draft.dayEmail), err.dayEmail) ||
+    problem(8, "dq-day-phone", phoneOrUnsure(draft.dayPhone), err.dayPhone) ||
+    problem(8, "dq-h5", textOk(draft.h5), err.h5)
   );
 }
 
@@ -429,7 +414,7 @@ function Chips({
   id: string;
   label: string;
   hint?: string;
-  options: readonly string[];
+  options: { value: string; label: string }[];
   value: string | string[];
   onChange: (next: string | string[]) => void;
 }) {
@@ -440,22 +425,22 @@ function Chips({
       {hint ? <span className="dq-hint">{hint}</span> : null}
       <div className="dq-chips">
         {options.map((option) => {
-          const pressed = multiple ? value.includes(option) : value === option;
+          const pressed = multiple ? value.includes(option.value) : value === option.value;
           return (
             <button
-              key={option}
+              key={option.value}
               type="button"
               className="dq-chip"
               aria-pressed={pressed}
               onClick={() => {
                 if (Array.isArray(value)) {
-                  onChange(value.includes(option) ? value.filter((item) => item !== option) : [...value, option]);
+                  onChange(value.includes(option.value) ? value.filter((item) => item !== option.value) : [...value, option.value]);
                   return;
                 }
-                onChange(option);
+                onChange(option.value);
               }}
             >
-              {option}
+              {option.label}
             </button>
           );
         })}
@@ -472,6 +457,7 @@ function ShareRow({
   onFiles,
   onLink,
   invalidId,
+  copy,
 }: {
   fileId: string;
   linkId: string;
@@ -480,10 +466,11 @@ function ShareRow({
   onFiles: (names: string) => void;
   onLink: (value: string) => void;
   invalidId: string;
+  copy: DiscoveryCopy;
 }) {
   return (
     <div className="dq-row">
-      <Field id={fileId} label="Upload files">
+      <Field id={fileId} label={copy.upload}>
         <input
           id={fileId}
           className="dq-input"
@@ -491,9 +478,9 @@ function ShareRow({
           multiple
           onChange={(event) => onFiles(fileNames(event.target.files))}
         />
-        {files ? <span className="dq-hint">Selected: {files}</span> : null}
+        {files ? <span className="dq-hint">{copy.selected} {files}</span> : null}
       </Field>
-      <Field id={linkId} label="Or share a link">
+      <Field id={linkId} label={copy.shareLink}>
         <input
           id={linkId}
           className="dq-input"
@@ -511,6 +498,9 @@ function ShareRow({
 }
 
 export function DiscoveryQuestionnaire({ open, quote, onClose }: { open: boolean; quote: DiscoveryQuote; onClose: () => void }) {
+  const { lang } = useLanguage();
+  const copy = discoveryCopy[lang];
+  const steps = copy.steps;
   const titleId = useId();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
@@ -561,19 +551,19 @@ export function DiscoveryQuestionnaire({ open, quote, onClose }: { open: boolean
   }
 
   function advance() {
-    const next = validateStep(draft, step);
+    const next = validateStep(draft, step, copy);
     if (next) {
       showProblem(next);
       return;
     }
     setError("");
     setInvalidId("");
-    setStep((current) => Math.min(STEPS.length - 1, current + 1));
+    setStep((current) => Math.min(steps.length - 1, current + 1));
   }
 
   async function send(form: HTMLFormElement) {
-    for (let index = 0; index < STEPS.length; index += 1) {
-      const next = validateStep(draft, index);
+    for (let index = 0; index < steps.length; index += 1) {
+      const next = validateStep(draft, index, copy);
       if (next) {
         showProblem(next);
         return;
@@ -582,7 +572,7 @@ export function DiscoveryQuestionnaire({ open, quote, onClose }: { open: boolean
     const answers = buildAnswers(draft, quote);
     for (const key of discoveryAnswerKeys) {
       if ((answers[key] ?? "").length > 2000) {
-        setError("Please shorten a few answers and submit again.");
+        setError(copy.errors.shorten);
         return;
       }
     }
@@ -593,7 +583,7 @@ export function DiscoveryQuestionnaire({ open, quote, onClose }: { open: boolean
       answers,
     });
     if (message.length > 28000) {
-      setError("Please shorten a few answers and submit again.");
+      setError(copy.errors.shorten);
       return;
     }
     setSending(true);
@@ -613,7 +603,7 @@ export function DiscoveryQuestionnaire({ open, quote, onClose }: { open: boolean
       );
       setSent(true);
     } catch {
-      setError("Unable to send your questionnaire right now. Please try again in a moment.");
+      setError(copy.errors.send);
     } finally {
       setSending(false);
     }
@@ -621,14 +611,15 @@ export function DiscoveryQuestionnaire({ open, quote, onClose }: { open: boolean
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (step < STEPS.length - 1) {
+    if (step < steps.length - 1) {
       advance();
       return;
     }
     void send(event.currentTarget);
   }
 
-  const last = step === STEPS.length - 1;
+  const last = step === steps.length - 1;
+  const stepLabel = copy.stepOf.replace("{step}", String(step + 1)).replace("{total}", String(steps.length));
 
   return (
     <div className="ax-modal" onMouseDown={onClose}>
@@ -642,16 +633,16 @@ export function DiscoveryQuestionnaire({ open, quote, onClose }: { open: boolean
         <aside className="dq-side">
           <div>
             <div className="dq-kicker">ZillionXAI</div>
-            <h2 id={titleId}>AI Call Center Discovery</h2>
+            <h2 id={titleId}>{copy.title}</h2>
           </div>
           <div className="dq-saving">
-            <div>Projected saving a year</div>
+            <div>{copy.saving}</div>
             <strong>{quote.saving}</strong>
             <div>{quote.volume}</div>
-            <div>Recommended: {quote.plan}</div>
+            <div>{copy.recommended} {quote.plan}</div>
           </div>
-          <nav className="dq-nav" aria-label="Sections">
-            {STEPS.map((item, index) => (
+          <nav className="dq-nav" aria-label={copy.sections}>
+            {steps.map((item, index) => (
               <button
                 key={item.key}
                 type="button"
@@ -672,13 +663,13 @@ export function DiscoveryQuestionnaire({ open, quote, onClose }: { open: boolean
         <main className="dq-main">
           <div className="dq-top">
             <div className="dq-progress">
-              <div>Step {step + 1} of {STEPS.length}</div>
+              <div>{stepLabel}</div>
               <div className="dq-bar" aria-hidden="true">
-                <div style={{ width: `${Math.round(((step + 1) / STEPS.length) * 100)}%` }} />
+                <div style={{ width: `${Math.round(((step + 1) / steps.length) * 100)}%` }} />
               </div>
             </div>
             <button type="button" className="dq-close" onClick={onClose}>
-              Close
+              {copy.close}
             </button>
           </div>
           <form className="dq-form" onSubmit={onSubmit}>
@@ -691,181 +682,182 @@ export function DiscoveryQuestionnaire({ open, quote, onClose }: { open: boolean
 
             {sent ? (
               <section className="dq-done" role="status">
-                <h3>Thank you</h3>
-                <p>Your answers have been sent to the ZillionXAI sales team. We will be in touch.</p>
+                <h3>{copy.thanks}</h3>
+                <p>{copy.thanksBody}</p>
               </section>
             ) : null}
 
             <section hidden={sent || step !== 0} className="dq-step">
               <header>
-                <h3>Your details</h3>
-                <p>Short answers are fine. If you are unsure, write &quot;Not sure&quot; and we will go through it together.</p>
+                <h3>{copy.detailsTitle}</h3>
+                <p>{copy.detailsHint}</p>
               </header>
               <div className="dq-row">
-                <Field id="dq-company" label="Company name">
+                <Field id="dq-company" label={copy.company}>
                   <input id="dq-company" className="dq-input" autoComplete="organization" maxLength={160} value={draft.company} aria-invalid={invalidId === "dq-company"} onChange={(event) => setText("company", event.target.value)} />
                 </Field>
-                <Field id="dq-name" label="Your name">
+                <Field id="dq-name" label={copy.name}>
                   <input id="dq-name" className="dq-input" autoComplete="name" maxLength={80} value={draft.name} aria-invalid={invalidId === "dq-name"} onChange={(event) => setText("name", event.target.value)} />
                 </Field>
-                <Field id="dq-role" label="Your role">
+                <Field id="dq-role" label={copy.role}>
                   <input id="dq-role" className="dq-input" autoComplete="organization-title" maxLength={80} value={draft.role} aria-invalid={invalidId === "dq-role"} onChange={(event) => setText("role", event.target.value)} />
                 </Field>
-                <Field id="dq-email" label="Work email">
+                <Field id="dq-email" label={copy.email}>
                   <input id="dq-email" className="dq-input" type="email" autoComplete="email" maxLength={254} value={draft.email} aria-invalid={invalidId === "dq-email"} onChange={(event) => setText("email", event.target.value)} />
                 </Field>
-                <Field id="dq-phone" label="Phone">
+                <Field id="dq-phone" label={copy.phone}>
                   <input id="dq-phone" className="dq-input" type="tel" autoComplete="tel" maxLength={40} value={draft.phone} aria-invalid={invalidId === "dq-phone"} onChange={(event) => setText("phone", event.target.value)} />
                 </Field>
-                <Field id="dq-date" label="Date">
+                <Field id="dq-date" label={copy.date}>
                   <input id="dq-date" className="dq-input" type="date" value={draft.date} aria-invalid={invalidId === "dq-date"} onChange={(event) => setText("date", event.target.value)} />
                 </Field>
               </div>
             </section>
 
             <section hidden={sent || step !== 1} className="dq-step">
-              <h3>Company</h3>
-              <Field id="dq-a1" label="A1. Company profile" hint="What you do, the industry you are in, the regions you serve, and the size of your customer base.">
+              <h3>{copy.companyTitle}</h3>
+              <Field id="dq-a1" label={copy.a1} hint={copy.a1Hint}>
                 <textarea id="dq-a1" className="dq-input" rows={4} maxLength={1200} value={draft.a1} aria-invalid={invalidId === "dq-a1"} onChange={(event) => setText("a1", event.target.value)} />
               </Field>
-              <Field id="dq-a2" label="A2. Company website URL">
+              <Field id="dq-a2" label={copy.a2}>
                 <input id="dq-a2" className="dq-input" type="text" inputMode="url" placeholder="https://" maxLength={300} value={draft.a2} aria-invalid={invalidId === "dq-a2"} onChange={(event) => setText("a2", event.target.value)} />
               </Field>
-              <Field id="dq-a3" label="A3. Products or services customers call about" hint="A short list is enough; detailed material goes in section E.">
+              <Field id="dq-a3" label={copy.a3} hint={copy.a3Hint}>
                 <textarea id="dq-a3" className="dq-input" rows={4} maxLength={1200} value={draft.a3} aria-invalid={invalidId === "dq-a3"} onChange={(event) => setText("a3", event.target.value)} />
               </Field>
             </section>
 
             <section hidden={sent || step !== 2} className="dq-step">
-              <h3>Calls and volume</h3>
+              <h3>{copy.callsTitle}</h3>
               <div className="dq-row">
-                <Field id="dq-b1" label="B1. Average number of calls per day">
+                <Field id="dq-b1" label={copy.b1}>
                   <input id="dq-b1" className="dq-input" inputMode="numeric" maxLength={80} value={draft.b1} aria-invalid={invalidId === "dq-b1"} onChange={(event) => setText("b1", event.target.value)} />
                 </Field>
-                <Field id="dq-b2" label="B2. Maximum concurrent calls (most in progress at once)">
+                <Field id="dq-b2" label={copy.b2}>
                   <input id="dq-b2" className="dq-input" inputMode="numeric" maxLength={80} value={draft.b2} aria-invalid={invalidId === "dq-b2"} onChange={(event) => setText("b2", event.target.value)} />
                 </Field>
-                <Field id="dq-b3" label="B3. Average call duration">
+                <Field id="dq-b3" label={copy.b3}>
                   <input id="dq-b3" className="dq-input" maxLength={80} value={draft.b3} aria-invalid={invalidId === "dq-b3"} onChange={(event) => setText("b3", event.target.value)} />
                 </Field>
-                <Field id="dq-b4" label="B4. Peak hours and peak days or seasons">
+                <Field id="dq-b4" label={copy.b4}>
                   <input id="dq-b4" className="dq-input" maxLength={160} value={draft.b4} aria-invalid={invalidId === "dq-b4"} onChange={(event) => setText("b4", event.target.value)} />
                 </Field>
               </div>
-              <Chips id="dq-hours" label="B5. Working hours" options={HOURS} value={draft.hours} onChange={(value) => setText("hours", String(value))} />
-              <Field id="dq-hours-detail" label="If fixed, give the hours and time zone">
+              <Chips id="dq-hours" label={copy.b5} options={copy.hours} value={draft.hours} onChange={(value) => setText("hours", String(value))} />
+              <Field id="dq-hours-detail" label={copy.hoursDetail}>
                 <input id="dq-hours-detail" className="dq-input" maxLength={160} value={draft.hoursDetail} aria-invalid={invalidId === "dq-hours-detail"} onChange={(event) => setText("hoursDetail", event.target.value)} />
               </Field>
-              <Chips id="dq-direction" label="B6. Inbound, outbound, or both?" options={DIRECTIONS} value={draft.direction} onChange={(value) => setText("direction", String(value))} />
-              <Chips id="dq-purposes" label="If outbound, what for?" options={PURPOSES} value={draft.purposes} onChange={(value) => setText("purposes", value as string[])} />
-              <Field id="dq-b7" label="B7. Top 5–10 reasons customers call, with a rough share of each" hint="Example: order status 35%, billing 20%, complaints 15%">
+              <Chips id="dq-direction" label={copy.b6} options={copy.directions} value={draft.direction} onChange={(value) => setText("direction", String(value))} />
+              <Chips id="dq-purposes" label={copy.purposes} options={copy.purposeOptions} value={draft.purposes} onChange={(value) => setText("purposes", value as string[])} />
+              <Field id="dq-b7" label={copy.b7} hint={copy.b7Hint}>
                 <textarea id="dq-b7" className="dq-input" rows={4} maxLength={1200} value={draft.b7} aria-invalid={invalidId === "dq-b7"} onChange={(event) => setText("b7", event.target.value)} />
               </Field>
-              <Field id="dq-b8" label="B8. Languages and accents your callers use" hint="Also tell us whether callers switch language within a call.">
+              <Field id="dq-b8" label={copy.b8} hint={copy.b8Hint}>
                 <textarea id="dq-b8" className="dq-input" rows={3} maxLength={1200} value={draft.b8} aria-invalid={invalidId === "dq-b8"} onChange={(event) => setText("b8", event.target.value)} />
               </Field>
             </section>
 
             <section hidden={sent || step !== 3} className="dq-step">
               <header>
-                <h3>Sample calls</h3>
-                <p>These help us understand real conversations for discovery and the proof of concept. File names are included in the email. Share a link so the team can open the files.</p>
+                <h3>{copy.sampleTitle}</h3>
+                <p>{copy.sampleHint}</p>
               </header>
               <fieldset className="dq-set">
-                <legend>C1. Sample call recordings</legend>
+                <legend>{copy.c1}</legend>
                 <ShareRow
                   fileId="dq-c1-files"
                   linkId="dq-c1-link"
                   files={draft.c1Files}
                   link={draft.c1Link}
                   invalidId={invalidId}
+                  copy={copy}
                   onFiles={(names) => setText("c1Files", names)}
                   onLink={(value) => setText("c1Link", value)}
                 />
               </fieldset>
-              <Field id="dq-c2" label="C2. If recordings cannot be shared, please write a few sample scenarios" hint="What the caller asks, what the agent says, and how the call ends.">
+              <Field id="dq-c2" label={copy.c2} hint={copy.c2Hint}>
                 <textarea id="dq-c2" className="dq-input" rows={6} maxLength={1200} value={draft.c2} aria-invalid={invalidId === "dq-c2"} onChange={(event) => setText("c2", event.target.value)} />
               </Field>
             </section>
 
             <section hidden={sent || step !== 4} className="dq-step">
-              <h3>How your agents work today</h3>
-              <Field id="dq-d1" label="D1. What does a human agent do after receiving a call?" hint="For example: create a ticket (name the helpdesk tool), follow up, call or triage with other teams. Include every tool, touchpoint, closing and handover step.">
+              <h3>{copy.agentsTitle}</h3>
+              <Field id="dq-d1" label={copy.d1} hint={copy.d1Hint}>
                 <textarea id="dq-d1" className="dq-input" rows={5} maxLength={1200} value={draft.d1} aria-invalid={invalidId === "dq-d1"} onChange={(event) => setText("d1", event.target.value)} />
               </Field>
-              <Field id="dq-d2" label="D2. When is a call handed to a human or another team?" hint="The rules for escalation, which team receives it, and that team's working hours.">
+              <Field id="dq-d2" label={copy.d2} hint={copy.d2Hint}>
                 <textarea id="dq-d2" className="dq-input" rows={4} maxLength={1200} value={draft.d2} aria-invalid={invalidId === "dq-d2"} onChange={(event) => setText("d2", event.target.value)} />
               </Field>
-              <Chips id="dq-verify" label="D3. How do agents verify the caller's identity?" options={VERIFY} value={draft.verify} onChange={(value) => setText("verify", value as string[])} />
-              <Field id="dq-verify-other" label="Other or details">
+              <Chips id="dq-verify" label={copy.d3} options={copy.verify} value={draft.verify} onChange={(value) => setText("verify", value as string[])} />
+              <Field id="dq-verify-other" label={copy.otherDetails}>
                 <input id="dq-verify-other" className="dq-input" maxLength={300} value={draft.verifyOther} aria-invalid={invalidId === "dq-verify-other"} onChange={(event) => setText("verifyOther", event.target.value)} />
               </Field>
-              <Field id="dq-d4" label="D4. What must an agent never say or promise?" hint="For example: refunds, discounts, legal or medical advice, delivery dates.">
+              <Field id="dq-d4" label={copy.d4} hint={copy.d4Hint}>
                 <textarea id="dq-d4" className="dq-input" rows={3} maxLength={1200} value={draft.d4} aria-invalid={invalidId === "dq-d4"} onChange={(event) => setText("d4", event.target.value)} />
               </Field>
-              <Field id="dq-d5" label="D5. Anything else your agents should know as part of the day-to-day process" hint="Common exceptions, tips, known issues, seasonal changes.">
+              <Field id="dq-d5" label={copy.d5} hint={copy.d5Hint}>
                 <textarea id="dq-d5" className="dq-input" rows={3} maxLength={1200} value={draft.d5} aria-invalid={invalidId === "dq-d5"} onChange={(event) => setText("d5", event.target.value)} />
               </Field>
             </section>
 
             <section hidden={sent || step !== 5} className="dq-step">
               <header>
-                <h3>Knowledge the agent will answer from</h3>
-                <p>Attach files or share links. File names are included in the email. Share a link so the team can open the files.</p>
+                <h3>{copy.knowledgeTitle}</h3>
+                <p>{copy.knowledgeHint}</p>
               </header>
               <fieldset className="dq-set">
-                <legend>E1. Call center FAQ</legend>
-                <ShareRow fileId="dq-e1-files" linkId="dq-e1-link" files={draft.e1Files} link={draft.e1Link} invalidId={invalidId} onFiles={(names) => setText("e1Files", names)} onLink={(value) => setText("e1Link", value)} />
+                <legend>{copy.e1}</legend>
+                <ShareRow fileId="dq-e1-files" linkId="dq-e1-link" files={draft.e1Files} link={draft.e1Link} invalidId={invalidId} copy={copy} onFiles={(names) => setText("e1Files", names)} onLink={(value) => setText("e1Link", value)} />
               </fieldset>
               <fieldset className="dq-set">
-                <legend>E2. Product or service details and price list</legend>
-                <ShareRow fileId="dq-e2-files" linkId="dq-e2-link" files={draft.e2Files} link={draft.e2Link} invalidId={invalidId} onFiles={(names) => setText("e2Files", names)} onLink={(value) => setText("e2Link", value)} />
+                <legend>{copy.e2}</legend>
+                <ShareRow fileId="dq-e2-files" linkId="dq-e2-link" files={draft.e2Files} link={draft.e2Link} invalidId={invalidId} copy={copy} onFiles={(names) => setText("e2Files", names)} onLink={(value) => setText("e2Link", value)} />
               </fieldset>
               <fieldset className="dq-set">
-                <legend>E3. Policies</legend>
-                <span className="dq-hint">Refund, cancellation, warranty, delivery, terms of service and similar.</span>
-                <ShareRow fileId="dq-e3-files" linkId="dq-e3-link" files={draft.e3Files} link={draft.e3Link} invalidId={invalidId} onFiles={(names) => setText("e3Files", names)} onLink={(value) => setText("e3Link", value)} />
+                <legend>{copy.e3}</legend>
+                <span className="dq-hint">{copy.e3Hint}</span>
+                <ShareRow fileId="dq-e3-files" linkId="dq-e3-link" files={draft.e3Files} link={draft.e3Link} invalidId={invalidId} copy={copy} onFiles={(names) => setText("e3Files", names)} onLink={(value) => setText("e3Link", value)} />
               </fieldset>
               <fieldset className="dq-set">
-                <legend>E4. SOPs, scripts, manuals or training material for agents</legend>
-                <ShareRow fileId="dq-e4-files" linkId="dq-e4-link" files={draft.e4Files} link={draft.e4Link} invalidId={invalidId} onFiles={(names) => setText("e4Files", names)} onLink={(value) => setText("e4Link", value)} />
+                <legend>{copy.e4}</legend>
+                <ShareRow fileId="dq-e4-files" linkId="dq-e4-link" files={draft.e4Files} link={draft.e4Link} invalidId={invalidId} copy={copy} onFiles={(names) => setText("e4Files", names)} onLink={(value) => setText("e4Link", value)} />
               </fieldset>
-              <Field id="dq-e5" label="E5. How often does this information change, and who keeps it up to date?">
+              <Field id="dq-e5" label={copy.e5}>
                 <textarea id="dq-e5" className="dq-input" rows={3} maxLength={1200} value={draft.e5} aria-invalid={invalidId === "dq-e5"} onChange={(event) => setText("e5", event.target.value)} />
               </Field>
             </section>
 
             <section hidden={sent || step !== 6} className="dq-step">
-              <h3>Systems and integrations</h3>
+              <h3>{copy.systemsTitle}</h3>
               <fieldset className="dq-set">
-                <legend>F1. Current telephony setup</legend>
+                <legend>{copy.f1}</legend>
                 <div className="dq-row">
-                  <Field id="dq-f1-provider" label="Provider or platform">
-                    <input id="dq-f1-provider" className="dq-input" placeholder="Exotel, Twilio, Avaya, in-house PBX/SIP" maxLength={160} value={draft.f1Provider} aria-invalid={invalidId === "dq-f1-provider"} onChange={(event) => setText("f1Provider", event.target.value)} />
+                  <Field id="dq-f1-provider" label={copy.provider}>
+                    <input id="dq-f1-provider" className="dq-input" placeholder={copy.providerPlaceholder} maxLength={160} value={draft.f1Provider} aria-invalid={invalidId === "dq-f1-provider"} onChange={(event) => setText("f1Provider", event.target.value)} />
                   </Field>
-                  <Field id="dq-f1-numbers" label="Phone numbers in use">
+                  <Field id="dq-f1-numbers" label={copy.numbers}>
                     <input id="dq-f1-numbers" className="dq-input" maxLength={200} value={draft.f1Numbers} aria-invalid={invalidId === "dq-f1-numbers"} onChange={(event) => setText("f1Numbers", event.target.value)} />
                   </Field>
                 </div>
               </fieldset>
-              <Chips id="dq-ivr" label="Do you use an IVR menu?" options={YES_NO} value={draft.ivr} onChange={(value) => setText("ivr", String(value))} />
-              <Field id="dq-f2" label="F2. Do you have an in-house system, WhatsApp, CRM, or a third-party application connected to the call center process?" hint="Please name each one and what it is used for.">
+              <Chips id="dq-ivr" label={copy.ivr} options={copy.yesNo} value={draft.ivr} onChange={(value) => setText("ivr", String(value))} />
+              <Field id="dq-f2" label={copy.f2} hint={copy.f2Hint}>
                 <textarea id="dq-f2" className="dq-input" rows={4} maxLength={1200} value={draft.f2} aria-invalid={invalidId === "dq-f2"} onChange={(event) => setText("f2", event.target.value)} />
               </Field>
-              <Chips id="dq-api" label="F3. Can we get API access or a test (sandbox) account for these systems?" options={YES_NO} value={draft.api} onChange={(value) => setText("api", String(value))} />
+              <Chips id="dq-api" label={copy.f3} options={copy.yesNo} value={draft.api} onChange={(value) => setText("api", String(value))} />
               <fieldset className="dq-set">
-                <legend>F4. Technical / IT contact person</legend>
+                <legend>{copy.f4}</legend>
                 <div className="dq-row">
-                  <Field id="dq-f4-name" label="Name">
+                  <Field id="dq-f4-name" label={copy.shortName}>
                     <input id="dq-f4-name" className="dq-input" maxLength={80} value={draft.f4Name} aria-invalid={invalidId === "dq-f4-name"} onChange={(event) => setText("f4Name", event.target.value)} />
                   </Field>
-                  <Field id="dq-f4-role" label="Role">
+                  <Field id="dq-f4-role" label={copy.shortRole}>
                     <input id="dq-f4-role" className="dq-input" maxLength={80} value={draft.f4Role} aria-invalid={invalidId === "dq-f4-role"} onChange={(event) => setText("f4Role", event.target.value)} />
                   </Field>
-                  <Field id="dq-f4-email" label="Email">
+                  <Field id="dq-f4-email" label={copy.shortEmail}>
                     <input id="dq-f4-email" className="dq-input" type="text" maxLength={254} value={draft.f4Email} aria-invalid={invalidId === "dq-f4-email"} onChange={(event) => setText("f4Email", event.target.value)} />
                   </Field>
-                  <Field id="dq-f4-phone" label="Phone">
+                  <Field id="dq-f4-phone" label={copy.shortPhone}>
                     <input id="dq-f4-phone" className="dq-input" type="text" maxLength={40} value={draft.f4Phone} aria-invalid={invalidId === "dq-f4-phone"} onChange={(event) => setText("f4Phone", event.target.value)} />
                   </Field>
                 </div>
@@ -873,81 +865,81 @@ export function DiscoveryQuestionnaire({ open, quote, onClose }: { open: boolean
             </section>
 
             <section hidden={sent || step !== 7} className="dq-step">
-              <h3>Compliance and data</h3>
-              <Chips id="dq-disclosure" label="G1. Do callers hear a recording or AI disclosure today?" options={YES_NO} value={draft.disclosure} onChange={(value) => setText("disclosure", String(value))} />
-              <Field id="dq-disclosure-wording" label="What wording is used?">
+              <h3>{copy.complianceTitle}</h3>
+              <Chips id="dq-disclosure" label={copy.g1} options={copy.yesNo} value={draft.disclosure} onChange={(value) => setText("disclosure", String(value))} />
+              <Field id="dq-disclosure-wording" label={copy.wording}>
                 <input id="dq-disclosure-wording" className="dq-input" maxLength={300} value={draft.disclosureWording} onChange={(event) => setText("disclosureWording", event.target.value)} />
               </Field>
-              <Field id="dq-g2" label="G2. Where must call data be stored?" hint="Country or region, and preference for cloud or on-premises hosting.">
+              <Field id="dq-g2" label={copy.g2} hint={copy.g2Hint}>
                 <input id="dq-g2" className="dq-input" maxLength={300} value={draft.g2} aria-invalid={invalidId === "dq-g2"} onChange={(event) => setText("g2", event.target.value)} />
               </Field>
-              <Field id="dq-g3" label="G3. Regulations or industry rules that apply" hint="For example DPDP (India), UAE PDPL, GDPR, RBI, IRDAI, healthcare rules, internal security policies.">
+              <Field id="dq-g3" label={copy.g3} hint={copy.g3Hint}>
                 <textarea id="dq-g3" className="dq-input" rows={3} maxLength={1200} value={draft.g3} aria-invalid={invalidId === "dq-g3"} onChange={(event) => setText("g3", event.target.value)} />
               </Field>
-              <Field id="dq-g4" label="G4. How long should recordings and transcripts be kept?">
+              <Field id="dq-g4" label={copy.g4}>
                 <input id="dq-g4" className="dq-input" maxLength={200} value={draft.g4} aria-invalid={invalidId === "dq-g4"} onChange={(event) => setText("g4", event.target.value)} />
               </Field>
             </section>
 
             <section hidden={sent || step !== 8} className="dq-step">
-              <h3>Goals and project</h3>
-              <Chips id="dq-goals" label="H1. What should the AI agent achieve?" options={GOALS} value={draft.goals} onChange={(value) => setText("goals", value as string[])} />
-              <Field id="dq-goal-other" label="Another goal">
+              <h3>{copy.goalsTitle}</h3>
+              <Chips id="dq-goals" label={copy.h1} options={copy.goals} value={draft.goals} onChange={(value) => setText("goals", value as string[])} />
+              <Field id="dq-goal-other" label={copy.anotherGoal}>
                 <input id="dq-goal-other" className="dq-input" maxLength={200} value={draft.goalOther} aria-invalid={invalidId === "dq-goal-other"} onChange={(event) => setText("goalOther", event.target.value)} />
               </Field>
               <fieldset className="dq-set">
-                <legend>H2. Your current numbers for these goals</legend>
-                <span className="dq-hint">So we can show the difference after go-live.</span>
+                <legend>{copy.h2}</legend>
+                <span className="dq-hint">{copy.h2Hint}</span>
                 <div className="dq-row">
-                  <Field id="dq-h2-resolved" label="Calls resolved without a human (%)">
-                    <input id="dq-h2-resolved" className="dq-input" placeholder="Not sure is fine" maxLength={80} value={draft.h2Resolved} aria-invalid={invalidId === "dq-h2-resolved"} onChange={(event) => setText("h2Resolved", event.target.value)} />
+                  <Field id="dq-h2-resolved" label={copy.resolved}>
+                    <input id="dq-h2-resolved" className="dq-input" placeholder={copy.notSureFine} maxLength={80} value={draft.h2Resolved} aria-invalid={invalidId === "dq-h2-resolved"} onChange={(event) => setText("h2Resolved", event.target.value)} />
                   </Field>
-                  <Field id="dq-h2-wait" label="Average waiting time">
-                    <input id="dq-h2-wait" className="dq-input" placeholder="Not sure is fine" maxLength={80} value={draft.h2Wait} aria-invalid={invalidId === "dq-h2-wait"} onChange={(event) => setText("h2Wait", event.target.value)} />
+                  <Field id="dq-h2-wait" label={copy.wait}>
+                    <input id="dq-h2-wait" className="dq-input" placeholder={copy.notSureFine} maxLength={80} value={draft.h2Wait} aria-invalid={invalidId === "dq-h2-wait"} onChange={(event) => setText("h2Wait", event.target.value)} />
                   </Field>
-                  <Field id="dq-h2-csat" label="Customer satisfaction score">
-                    <input id="dq-h2-csat" className="dq-input" placeholder="Not sure is fine" maxLength={80} value={draft.h2Csat} aria-invalid={invalidId === "dq-h2-csat"} onChange={(event) => setText("h2Csat", event.target.value)} />
+                  <Field id="dq-h2-csat" label={copy.csat}>
+                    <input id="dq-h2-csat" className="dq-input" placeholder={copy.notSureFine} maxLength={80} value={draft.h2Csat} aria-invalid={invalidId === "dq-h2-csat"} onChange={(event) => setText("h2Csat", event.target.value)} />
                   </Field>
-                  <Field id="dq-h2-cost" label="Cost per call (AED)">
-                    <input id="dq-h2-cost" className="dq-input" placeholder="Not sure is fine" maxLength={80} value={draft.h2Cost} aria-invalid={invalidId === "dq-h2-cost"} onChange={(event) => setText("h2Cost", event.target.value)} />
+                  <Field id="dq-h2-cost" label={copy.cost}>
+                    <input id="dq-h2-cost" className="dq-input" placeholder={copy.notSureFine} maxLength={80} value={draft.h2Cost} aria-invalid={invalidId === "dq-h2-cost"} onChange={(event) => setText("h2Cost", event.target.value)} />
                   </Field>
                 </div>
               </fieldset>
               <fieldset className="dq-set">
-                <legend>H3. Voice and persona</legend>
+                <legend>{copy.h3}</legend>
                 <div className="dq-inline">
-                  <Chips id="dq-voice" label="Voice" options={VOICES} value={draft.voice} onChange={(value) => setText("voice", String(value))} />
-                  <Chips id="dq-tone" label="Tone" options={TONES} value={draft.tone} onChange={(value) => setText("tone", String(value))} />
+                  <Chips id="dq-voice" label={copy.voice} options={copy.voices} value={draft.voice} onChange={(value) => setText("voice", String(value))} />
+                  <Chips id="dq-tone" label={copy.tone} options={copy.tones} value={draft.tone} onChange={(value) => setText("tone", String(value))} />
                 </div>
                 <div className="dq-row">
-                  <Field id="dq-agent-name" label="Agent name">
+                  <Field id="dq-agent-name" label={copy.agentName}>
                     <input id="dq-agent-name" className="dq-input" maxLength={80} value={draft.agentName} aria-invalid={invalidId === "dq-agent-name"} onChange={(event) => setText("agentName", event.target.value)} />
                   </Field>
-                  <Field id="dq-greeting" label="Greeting line">
+                  <Field id="dq-greeting" label={copy.greeting}>
                     <input id="dq-greeting" className="dq-input" maxLength={200} value={draft.greeting} aria-invalid={invalidId === "dq-greeting"} onChange={(event) => setText("greeting", event.target.value)} />
                   </Field>
                 </div>
               </fieldset>
               <fieldset className="dq-set">
-                <legend>H4. Decision maker and day-to-day contact for this project</legend>
+                <legend>{copy.h4}</legend>
                 <div className="dq-row">
-                  <div className="dq-person" role="group" aria-label="Decision maker">
-                    <div className="dq-person-title">Decision maker</div>
-                    <input id="dq-dm-name" className="dq-input" aria-label="Decision maker name" placeholder="Name" maxLength={80} value={draft.dmName} aria-invalid={invalidId === "dq-dm-name"} onChange={(event) => setText("dmName", event.target.value)} />
-                    <input id="dq-dm-role" className="dq-input" aria-label="Decision maker role" placeholder="Role" maxLength={80} value={draft.dmRole} aria-invalid={invalidId === "dq-dm-role"} onChange={(event) => setText("dmRole", event.target.value)} />
-                    <input id="dq-dm-email" className="dq-input" aria-label="Decision maker email" placeholder="Email" maxLength={254} value={draft.dmEmail} aria-invalid={invalidId === "dq-dm-email"} onChange={(event) => setText("dmEmail", event.target.value)} />
-                    <input id="dq-dm-phone" className="dq-input" aria-label="Decision maker phone" placeholder="Phone" maxLength={40} value={draft.dmPhone} aria-invalid={invalidId === "dq-dm-phone"} onChange={(event) => setText("dmPhone", event.target.value)} />
+                  <div className="dq-person" role="group" aria-label={copy.decisionMaker}>
+                    <div className="dq-person-title">{copy.decisionMaker}</div>
+                    <input id="dq-dm-name" className="dq-input" aria-label={`${copy.decisionMaker} ${copy.shortName}`} placeholder={copy.shortName} maxLength={80} value={draft.dmName} aria-invalid={invalidId === "dq-dm-name"} onChange={(event) => setText("dmName", event.target.value)} />
+                    <input id="dq-dm-role" className="dq-input" aria-label={`${copy.decisionMaker} ${copy.shortRole}`} placeholder={copy.shortRole} maxLength={80} value={draft.dmRole} aria-invalid={invalidId === "dq-dm-role"} onChange={(event) => setText("dmRole", event.target.value)} />
+                    <input id="dq-dm-email" className="dq-input" aria-label={`${copy.decisionMaker} ${copy.shortEmail}`} placeholder={copy.shortEmail} maxLength={254} value={draft.dmEmail} aria-invalid={invalidId === "dq-dm-email"} onChange={(event) => setText("dmEmail", event.target.value)} />
+                    <input id="dq-dm-phone" className="dq-input" aria-label={`${copy.decisionMaker} ${copy.shortPhone}`} placeholder={copy.shortPhone} maxLength={40} value={draft.dmPhone} aria-invalid={invalidId === "dq-dm-phone"} onChange={(event) => setText("dmPhone", event.target.value)} />
                   </div>
-                  <div className="dq-person" role="group" aria-label="Day-to-day contact">
-                    <div className="dq-person-title">Day-to-day contact</div>
-                    <input id="dq-day-name" className="dq-input" aria-label="Day-to-day contact name" placeholder="Name" maxLength={80} value={draft.dayName} aria-invalid={invalidId === "dq-day-name"} onChange={(event) => setText("dayName", event.target.value)} />
-                    <input id="dq-day-role" className="dq-input" aria-label="Day-to-day contact role" placeholder="Role" maxLength={80} value={draft.dayRole} aria-invalid={invalidId === "dq-day-role"} onChange={(event) => setText("dayRole", event.target.value)} />
-                    <input id="dq-day-email" className="dq-input" aria-label="Day-to-day contact email" placeholder="Email" maxLength={254} value={draft.dayEmail} aria-invalid={invalidId === "dq-day-email"} onChange={(event) => setText("dayEmail", event.target.value)} />
-                    <input id="dq-day-phone" className="dq-input" aria-label="Day-to-day contact phone" placeholder="Phone" maxLength={40} value={draft.dayPhone} aria-invalid={invalidId === "dq-day-phone"} onChange={(event) => setText("dayPhone", event.target.value)} />
+                  <div className="dq-person" role="group" aria-label={copy.dayContact}>
+                    <div className="dq-person-title">{copy.dayContact}</div>
+                    <input id="dq-day-name" className="dq-input" aria-label={`${copy.dayContact} ${copy.shortName}`} placeholder={copy.shortName} maxLength={80} value={draft.dayName} aria-invalid={invalidId === "dq-day-name"} onChange={(event) => setText("dayName", event.target.value)} />
+                    <input id="dq-day-role" className="dq-input" aria-label={`${copy.dayContact} ${copy.shortRole}`} placeholder={copy.shortRole} maxLength={80} value={draft.dayRole} aria-invalid={invalidId === "dq-day-role"} onChange={(event) => setText("dayRole", event.target.value)} />
+                    <input id="dq-day-email" className="dq-input" aria-label={`${copy.dayContact} ${copy.shortEmail}`} placeholder={copy.shortEmail} maxLength={254} value={draft.dayEmail} aria-invalid={invalidId === "dq-day-email"} onChange={(event) => setText("dayEmail", event.target.value)} />
+                    <input id="dq-day-phone" className="dq-input" aria-label={`${copy.dayContact} ${copy.shortPhone}`} placeholder={copy.shortPhone} maxLength={40} value={draft.dayPhone} aria-invalid={invalidId === "dq-day-phone"} onChange={(event) => setText("dayPhone", event.target.value)} />
                   </div>
                 </div>
               </fieldset>
-              <Field id="dq-h5" label="H5. Expected timeline" hint="Proof of concept, pilot, and go-live dates.">
+              <Field id="dq-h5" label={copy.h5} hint={copy.h5Hint}>
                 <textarea id="dq-h5" className="dq-input" rows={4} maxLength={1200} value={draft.h5} aria-invalid={invalidId === "dq-h5"} onChange={(event) => setText("h5", event.target.value)} />
               </Field>
             </section>
@@ -955,10 +947,10 @@ export function DiscoveryQuestionnaire({ open, quote, onClose }: { open: boolean
             {sent ? null : (
               <div className="dq-actions">
                 <button type="button" className="dq-back" style={{ visibility: step === 0 ? "hidden" : "visible" }} onClick={() => { setError(""); setInvalidId(""); setStep((current) => Math.max(0, current - 1)); }}>
-                  Back
+                  {copy.back}
                 </button>
                 <button type="submit" className="dq-next" disabled={sending}>
-                  {sending ? "Sending…" : last ? "Submit questionnaire" : "Continue"}
+                  {sending ? copy.sending : last ? copy.submit : copy.continue}
                 </button>
               </div>
             )}

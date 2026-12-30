@@ -1,3 +1,4 @@
+import { catalogUi } from "@/content/catalog-ui";
 import { useLanguage, type Lang } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/cn";
 
@@ -19,7 +20,7 @@ export function LanguageSwitch({ light = false, block = false, className }: Lang
   return (
     <div
       role="group"
-      aria-label="Language"
+      aria-label={catalogUi[lang].language}
       dir="ltr"
       className={cn(
         "relative inline-flex rounded-full border p-1 backdrop-blur-md",

@@ -5,7 +5,8 @@ import { OutcomePackages } from "@/components/home/OutcomePackages";
 import { SoftwareCarousel } from "@/components/home/SoftwareCarousel";
 import { AutomationSimulator } from "@/components/home/AutomationSimulator";
 import { PoweredByAi } from "@/components/home/PoweredByAi";
-import { useCopy } from "@/i18n/LanguageProvider";
+import { catalogUi } from "@/content/catalog-ui";
+import { useCopy, useLanguage } from "@/i18n/LanguageProvider";
 import "@/styles/alexi.css";
 import "@/styles/dtaas.css";
 
@@ -14,9 +15,10 @@ import "@/styles/dtaas.css";
  */
 export function HomePage() {
   const copy = useCopy();
+  const { lang } = useLanguage();
   return (
     <div className="alexi dtaas-theme">
-      <Seo path="/dtaas" title="DTaaS Solutions" description={copy.meta.homeDescription} />
+      <Seo path="/dtaas" title={catalogUi[lang].dtaasTitle} description={copy.meta.homeDescription} />
       <HomeHero />
       <OurModel />
       <OutcomePackages />

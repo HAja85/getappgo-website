@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Select from "@radix-ui/react-select";
+import { demoCopy } from "@/content/demo-copy";
+import { mapFormErrors } from "@/content/catalog-ui";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { demoRequestSchema } from "@/lib/content/schema";
-import { getAiAgents, getProducts, getSite } from "@/lib/content/repository";
+import { localizedAgents, localizedProducts } from "@/lib/content/localized";
 import { readHoneypot, submitDemoRequest } from "@/lib/leads/submit";
 import { useDemo } from "./DemoProvider";
 import type { DemoIntent } from "@/types";
-import { serviceOptions } from "@/lib/services";
 
 const emptyForm = {
   name: "",
@@ -18,9 +20,10 @@ const emptyForm = {
 };
 
 export function DemoDialog() {
-  const site = getSite();
-  const products = getProducts();
-  const agents = getAiAgents();
+  const { lang } = useLanguage();
+  const labels = demoCopy[lang];
+  const products = localizedProducts(lang);
+  const agents = localizedAgents(lang);
   const { open, closeDemo, productSlug, intent } = useDemo();
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -42,9 +45,9 @@ export function DemoDialog() {
   const copy = useMemo(
     () =>
       isConnect
-        ? { title: site.demo.expertTitle, subtitle: site.demo.expertSubtitle, kicker: "Talk to an expert" }
-        : { title: site.demo.title, subtitle: site.demo.subtitle, kicker: "Book a Demo" },
-    [isConnect, site.demo],
+        ? { title: labels.expertTitle, subtitle: labels.expertSubtitle, kicker: labels.kickerExpert }
+        : { title: labels.title, subtitle: labels.subtitle, kicker: labels.kickerDemo },
+    [isConnect, labels],
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -60,8 +63,8 @@ export function DemoDialog() {
         const key = String(issue.path[0] ?? "form");
         if (!next[key]) next[key] = issue.message;
       }
-      if (isConnect && next.phone) next.phone = "Please enter a phone number.";
-      setErrors(next);
+      if (isConnect && next.phone) next.phone = labels.phoneError;
+      setErrors(mapFormErrors(lang, next));
       return;
     }
 
@@ -92,37 +95,37 @@ export function DemoDialog() {
                 <strong className="lead-dialog-copy">{copy.subtitle}</strong>
               </Dialog.Description>
             </div>
-            <p className="lead-dialog-note">Share your details and a specialist will follow up by email.</p>
+            <p className="lead-dialog-note">{labels.followUp}</p>
           </aside>
           <div className="dq-main">
             <div className="dq-top">
               <div className="dq-progress">
-                <div>{status === "success" ? "Request received" : "Contact details"}</div>
+                <div>{status === "success" ? labels.received : labels.contactDetails}</div>
                 <div className="dq-bar" aria-hidden="true">
                   <div style={{ width: status === "success" ? "100%" : "42%" }} />
                 </div>
               </div>
-              <Dialog.Close className="dq-close">Close</Dialog.Close>
+              <Dialog.Close className="dq-close">{labels.close}</Dialog.Close>
             </div>
 
             {status === "success" ? (
               <div className="dq-form">
                 <div className="dq-done">
-                  <h3>{site.demo.successTitle}</h3>
-                  <p>{site.demo.successBody}</p>
+                  <h3>{labels.successTitle}</h3>
+                  <p>{labels.successBody}</p>
                   <button type="button" className="dq-next" onClick={closeDemo}>
-                    Close
+                    {labels.close}
                   </button>
                 </div>
               </div>
             ) : (
               <form className="dq-form lead-form" onSubmit={onSubmit} noValidate>
                 <div aria-hidden="true" className="dq-hp">
-                  <label htmlFor="d-fax">Fax</label>
+                  <label htmlFor="d-fax">{labels.fax}</label>
                   <input id="d-fax" name="fax" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
                 </div>
                 <div className="dq-row">
-                  <Field label="Name" error={errors.name}>
+                  <Field label={labels.name} error={errors.name}>
                     <input
                       value={form.name}
                       onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
@@ -130,7 +133,7 @@ export function DemoDialog() {
                       aria-invalid={errors.name ? true : undefined}
                     />
                   </Field>
-                  <Field label="Company" error={errors.company}>
+                  <Field label={labels.company} error={errors.company}>
                     <input
                       value={form.company}
                       onChange={(event) => setForm((current) => ({ ...current, company: event.target.value }))}
@@ -140,7 +143,7 @@ export function DemoDialog() {
                   </Field>
                 </div>
                 <div className="dq-row">
-                  <Field label="Work email" error={errors.email}>
+                  <Field label={labels.email} error={errors.email}>
                     <input
                       type="email"
                       value={form.email}
@@ -149,7 +152,7 @@ export function DemoDialog() {
                       aria-invalid={errors.email ? true : undefined}
                     />
                   </Field>
-                  <Field label="Phone" error={errors.phone}>
+                  <Field label={labels.phone} error={errors.phone}>
                     <input
                       value={form.phone}
                       onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))}
@@ -159,30 +162,30 @@ export function DemoDialog() {
                   </Field>
                 </div>
                 {isConnect ? null : (
-                  <Field label="Product" error={errors.productSlug}>
+                  <Field label={labels.product} error={errors.productSlug}>
                     <Select.Root
                       value={form.productSlug || undefined}
                       onValueChange={(value) => setForm((current) => ({ ...current, productSlug: value }))}
                     >
                       <Select.Trigger className="lead-select" aria-invalid={errors.productSlug ? true : undefined}>
-                        <Select.Value placeholder="Select a product" />
+                        <Select.Value placeholder={labels.selectProduct} />
                       </Select.Trigger>
                       <Select.Portal>
                         <Select.Content position="popper" sideOffset={6} className="lead-select-menu">
                           <Select.Viewport className="p-2">
-                            <p className="lead-select-label">Service lines</p>
-                            {serviceOptions.map((option) => (
+                            <p className="lead-select-label">{labels.serviceLines}</p>
+                            {labels.services.map((option) => (
                               <Select.Item key={option.slug} value={option.slug} className="lead-select-item">
                                 <Select.ItemText>{option.name}</Select.ItemText>
                               </Select.Item>
                             ))}
-                            <p className="lead-select-label">AI Voice Agents</p>
+                            <p className="lead-select-label">{labels.voiceAgents}</p>
                             {agents.map((agent) => (
                               <Select.Item key={agent.slug} value={agent.slug} className="lead-select-item">
                                 <Select.ItemText>{agent.name}</Select.ItemText>
                               </Select.Item>
                             ))}
-                            <p className="lead-select-label">Applications</p>
+                            <p className="lead-select-label">{labels.applications}</p>
                             {products.map((product) => (
                               <Select.Item key={product.slug} value={product.slug} className="lead-select-item">
                                 <Select.ItemText>{product.name}</Select.ItemText>
@@ -194,7 +197,7 @@ export function DemoDialog() {
                     </Select.Root>
                   </Field>
                 )}
-                <Field label="Message" error={errors.message}>
+                <Field label={labels.message} error={errors.message}>
                   <textarea
                     rows={4}
                     value={form.message}
@@ -204,12 +207,12 @@ export function DemoDialog() {
                 </Field>
                 {status === "error" ? (
                   <p className="dq-error" role="alert">
-                    Unable to send your request. Please try email.
+                    {labels.sendError}
                   </p>
                 ) : null}
                 <div className="dq-actions lead-actions-end">
                   <button type="submit" className="dq-next" disabled={status === "submitting"}>
-                    {status === "submitting" ? "Sending…" : copy.title}
+                    {status === "submitting" ? labels.sending : copy.title}
                   </button>
                 </div>
               </form>

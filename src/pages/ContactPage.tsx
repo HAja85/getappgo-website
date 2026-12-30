@@ -6,7 +6,8 @@ import { useDemo } from "@/components/contact/DemoProvider";
 import { PageHero, HeroGlassCard } from "@/components/inner/PageHero";
 import { IconTile, Pill } from "@/components/inner/Blocks";
 import { Icon } from "@/components/zillion/Icon";
-import { useCopy } from "@/i18n/LanguageProvider";
+import { catalogUi, mapFormErrors } from "@/content/catalog-ui";
+import { useCopy, useLanguage } from "@/i18n/LanguageProvider";
 import { demoRequestSchema } from "@/lib/content/schema";
 import { readHoneypot, submitDemoRequest } from "@/lib/leads/submit";
 
@@ -26,6 +27,8 @@ function interestSlug(href: string): string {
 
 export function ContactPage() {
   const copy = useCopy();
+  const { lang } = useLanguage();
+  const ui = catalogUi[lang];
   const { openDemo } = useDemo();
   const [params] = useSearchParams();
   const intent = intentFromSearch(params.get("intent"));
@@ -59,7 +62,7 @@ export function ContactPage() {
         const key = String(issue.path[0] ?? "form");
         if (!next[key]) next[key] = issue.message;
       }
-      setErrors(next);
+      setErrors(mapFormErrors(lang, next));
       return;
     }
     setErrors({});
@@ -74,7 +77,7 @@ export function ContactPage() {
 
   return (
     <>
-      <Seo path="/contact" title="Contact" description={copy.contact.seoDescription} />
+      <Seo path="/contact" title={ui.contactTitle} description={copy.contact.seoDescription} />
       <PageHero
         badge={copy.contact.hero.badge}
         badgeIcon="mail"
@@ -118,7 +121,7 @@ export function ContactPage() {
             ) : (
               <form className="mt-8 grid gap-5 md:grid-cols-2" onSubmit={onSubmit} noValidate>
                 <div aria-hidden="true" className="sr-only">
-                  <label htmlFor="c-fax">Fax</label>
+                  <label htmlFor="c-fax">{ui.fax}</label>
                   <input id="c-fax" name="fax" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
                 </div>
                 <Field id="c-name" label={form.name} error={errors.name}>
@@ -128,7 +131,7 @@ export function ContactPage() {
                   <input id="c-company" className={inputClass} value={values.company} onChange={(e) => set("company")(e.target.value)} autoComplete="organization" />
                 </Field>
                 <Field id="c-email" label={form.email} error={errors.email}>
-                  <input id="c-email" type="email" className={inputClass} value={values.email} onChange={(e) => set("email")(e.target.value)} autoComplete="email" placeholder="you@company.com" />
+                  <input id="c-email" type="email" className={inputClass} value={values.email} onChange={(e) => set("email")(e.target.value)} autoComplete="email" placeholder={ui.emailPlaceholder} />
                 </Field>
                 <Field id="c-phone" label={form.phone} error={errors.phone}>
                   <input id="c-phone" type="tel" dir="ltr" className={inputClass} value={values.phone} onChange={(e) => set("phone")(e.target.value)} autoComplete="tel" />

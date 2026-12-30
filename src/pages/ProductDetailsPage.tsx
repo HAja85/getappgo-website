@@ -1,11 +1,13 @@
 import { Navigate, useParams } from "react-router";
 import { Seo } from "@/components/seo/Seo";
 import { ProductSections } from "@/components/products/ProductSections";
-import { getProductBySlug } from "@/lib/content/repository";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { localizedProduct } from "@/lib/content/localized";
 
 export function ProductDetailsPage() {
   const { slug } = useParams();
-  const product = slug ? getProductBySlug(slug) : undefined;
+  const { lang } = useLanguage();
+  const product = slug ? localizedProduct(lang, slug) : undefined;
   if (!product) return <Navigate to="/products" replace />;
 
   return (

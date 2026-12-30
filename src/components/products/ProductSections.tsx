@@ -7,11 +7,13 @@ import { ProductCard } from "@/components/products/ProductCard";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { PageHero } from "@/components/inner/PageHero";
 import { CtaBand } from "@/components/inner/CtaBand";
+import { catalogUi } from "@/content/catalog-ui";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import {
-  getFaqsByIds,
-  getIndustriesForProduct,
-  getRelatedProducts,
-} from "@/lib/content/repository";
+  localizedFaqsByIds,
+  localizedIndustriesForProduct,
+  localizedRelated,
+} from "@/lib/content/localized";
 import type { Product, ProductSection, TextBlock } from "@/types";
 
 type SectionProps = {
@@ -73,12 +75,13 @@ function ProductHero({ product }: SectionProps) {
 }
 
 function OverviewSection({ product, section }: SectionProps) {
+  const ui = catalogUi[useLanguage().lang];
   return (
     <section className="py-16 even:bg-slate-50">
       <Container>
         <SectionHeader
           align="left"
-          title={section.title ?? "Product overview"}
+          title={section.title ?? ui.productOverview}
           description={product.overview}
         />
       </Container>
@@ -87,12 +90,13 @@ function OverviewSection({ product, section }: SectionProps) {
 }
 
 function BlocksSection({ product, section }: SectionProps) {
+  const ui = catalogUi[useLanguage().lang];
   const blocks = blocksFor(product, section.type);
   if (blocks.length === 0) return null;
   return (
     <section className="py-16 even:bg-slate-50">
       <Container>
-        <SectionHeader title={section.title ?? labelFor(section.type)} />
+        <SectionHeader title={section.title ?? ui.sectionLabels[section.type]} />
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {blocks.map((block) => (
             <article key={block.title} className="rounded-[24px] border border-line bg-ink-soft p-6">
@@ -107,6 +111,7 @@ function BlocksSection({ product, section }: SectionProps) {
 }
 
 function StepsSection({ product, section }: SectionProps) {
+  const ui = catalogUi[useLanguage().lang];
   const steps =
     section.type === "conversation"
       ? product.conversation ?? []
@@ -117,7 +122,7 @@ function StepsSection({ product, section }: SectionProps) {
   return (
     <section className="py-16 even:bg-slate-50">
       <Container>
-        <SectionHeader title={section.title ?? labelFor(section.type)} />
+        <SectionHeader title={section.title ?? ui.sectionLabels[section.type]} />
         <ol className="mt-10 grid gap-4 md:grid-cols-4">
           {steps.map((step, index) => (
             <li key={step.title} className="rounded-[24px] border border-line p-5">
@@ -133,11 +138,12 @@ function StepsSection({ product, section }: SectionProps) {
 }
 
 function IntegrationsSection({ product }: SectionProps) {
+  const ui = catalogUi[useLanguage().lang];
   if (product.integrations.length === 0) return null;
   return (
     <section className="py-16 even:bg-slate-50">
       <Container>
-        <SectionHeader title="Integrations" />
+        <SectionHeader title={ui.integrations} />
         <div className="mt-10 grid gap-4 md:grid-cols-2">
           {product.integrations.map((item) => (
             <article key={item.name} className="rounded-[24px] border border-line p-6">
@@ -152,12 +158,14 @@ function IntegrationsSection({ product }: SectionProps) {
 }
 
 function ProductIndustriesSection({ product }: SectionProps) {
-  const industries = getIndustriesForProduct(product);
+  const { lang } = useLanguage();
+  const ui = catalogUi[lang];
+  const industries = localizedIndustriesForProduct(lang, product);
   if (industries.length === 0) return null;
   return (
     <section className="py-16 even:bg-slate-50">
       <Container>
-        <SectionHeader title="Industries" />
+        <SectionHeader title={ui.industries} />
         <div className="mt-8 flex flex-wrap gap-3">
           {industries.map((industry) => (
             <Link
@@ -175,12 +183,14 @@ function ProductIndustriesSection({ product }: SectionProps) {
 }
 
 function FaqsSection({ product }: SectionProps) {
-  const faqs = getFaqsByIds(product.faqIds);
+  const { lang } = useLanguage();
+  const ui = catalogUi[lang];
+  const faqs = localizedFaqsByIds(lang, product.faqIds);
   if (faqs.length === 0) return null;
   return (
     <section className="py-16 even:bg-slate-50">
       <Container>
-        <SectionHeader title="Frequently asked questions" />
+        <SectionHeader title={ui.faqs} />
         <Accordion.Root type="single" collapsible className="mx-auto mt-10 max-w-3xl">
           {faqs.map((faq) => (
             <Accordion.Item key={faq.id} value={faq.id} className="border-b border-line py-4">
@@ -199,12 +209,14 @@ function FaqsSection({ product }: SectionProps) {
 }
 
 function RelatedSection({ product }: SectionProps) {
-  const related = getRelatedProducts(product);
+  const { lang } = useLanguage();
+  const ui = catalogUi[lang];
+  const related = localizedRelated(lang, product);
   if (related.length === 0) return null;
   return (
     <section className="py-16 even:bg-slate-50">
       <Container>
-        <SectionHeader title="Related products" />
+        <SectionHeader title={ui.related} />
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {related.map((item) => (
             <ProductCard key={item.slug} product={item} />
@@ -216,10 +228,11 @@ function RelatedSection({ product }: SectionProps) {
 }
 
 function ProductCtaSection({ product }: SectionProps) {
+  const ui = catalogUi[useLanguage().lang];
   return (
     <CtaBand
-      title={`See ${product.name} in your operation.`}
-      body="Request a demo or talk to an expert. WhatsApp and email stay available if you prefer a direct conversation."
+      title={ui.seeProduct.replace("{name}", product.name)}
+      body={ui.seeProductBody}
       productSlug={product.slug}
     />
   );
@@ -233,22 +246,3 @@ function blocksFor(product: Product, type: ProductSection["type"]): TextBlock[] 
   return [];
 }
 
-function labelFor(type: ProductSection["type"]): string {
-  const labels: Record<ProductSection["type"], string> = {
-    hero: "Hero",
-    overview: "Overview",
-    capabilities: "Capabilities",
-    workflow: "Workflow",
-    modules: "Modules",
-    benefits: "Benefits",
-    integrations: "Integrations",
-    industries: "Industries",
-    "use-cases": "Use cases",
-    conversation: "Conversation",
-    "how-it-works": "How it works",
-    faqs: "FAQ",
-    related: "Related",
-    cta: "Demo",
-  };
-  return labels[type];
-}

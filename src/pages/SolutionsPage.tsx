@@ -2,15 +2,18 @@ import { Link } from "react-router";
 import { Seo } from "@/components/seo/Seo";
 import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/inner/PageHero";
-import { useCopy } from "@/i18n/LanguageProvider";
-import { getSolutions } from "@/lib/content/repository";
+import { catalogUi } from "@/content/catalog-ui";
+import { useCopy, useLanguage } from "@/i18n/LanguageProvider";
+import { localizedSolutions } from "@/lib/content/localized";
 
 export function SolutionsPage() {
-  const solutions = getSolutions();
+  const { lang } = useLanguage();
+  const ui = catalogUi[lang];
+  const solutions = localizedSolutions(lang);
   const hero = useCopy().pageHeroes.solutions;
   return (
     <>
-      <Seo path="/solutions" title="Solutions" description="Outcome-led ways to combine ZillionxAI products." />
+      <Seo path="/solutions" title={ui.solutionsTitle} description={ui.solutionsDescription} />
       <PageHero badge={hero.badge} badgeIcon="zap" title={hero.title} accent={hero.accent} body={hero.body} image="/images/solutions/intelligent-operations.png" compact />
       <Container className="py-20">
         <div className="grid gap-5 md:grid-cols-3">

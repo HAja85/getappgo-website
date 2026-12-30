@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import type { Product } from "@/types";
-import { getSite } from "@/lib/content/repository";
+import { catalogUi } from "@/content/catalog-ui";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/cn";
 
 type ProductCardProps = {
@@ -10,7 +11,8 @@ type ProductCardProps = {
 };
 
 export function ProductCard({ product, onPreview, compact = false }: ProductCardProps) {
-  const labels = getSite().labels;
+  const { lang } = useLanguage();
+  const ui = catalogUi[lang];
 
   return (
     <Link
@@ -30,12 +32,12 @@ export function ProductCard({ product, onPreview, compact = false }: ProductCard
         />
       </div>
       <p className="mt-4 text-[11px] tracking-[0.16em] text-accent-strong uppercase">
-        {product.type === "ai-agent" ? "AI product" : "Business software"}
+        {product.type === "ai-agent" ? ui.aiProduct : ui.businessSoftware}
       </p>
       <h3 className="mt-1 font-display text-lg font-semibold text-mist">{product.name}</h3>
       <p className="mt-2 text-sm leading-6 text-muted">{product.tagline}</p>
       {!compact ? (
-        <span className="mt-4 inline-flex text-sm text-accent-strong">{labels.viewDetails} →</span>
+        <span className="mt-4 inline-flex text-sm text-accent-strong">{ui.viewDetails} →</span>
       ) : null}
     </Link>
   );
