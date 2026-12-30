@@ -119,6 +119,12 @@
   width: 100%;
   margin: 0;
 }
+.ax-video-block { width: 100%; min-width: 0; }
+.ax-video-heading {
+  margin: 0 0 14px;
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  line-height: 1.25;
+}
 .ax-video-stage { position: relative; width: 100%; min-width: 0; }
 .ax-video-stage--expanded {
   position: fixed;
@@ -202,7 +208,7 @@
 .ax-video-tool {
   position: absolute;
   top: 12px;
-  right: 12px;
+  inset-inline-end: 12px;
   z-index: 2;
   min-height: 36px;
   padding: 8px 14px;
@@ -373,17 +379,15 @@
   color: #b6bdff;
 }
 
-.ax-steps { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--ax-line); border-radius: 26px; overflow: hidden; background: var(--ax-bg2); }
-.ax-step { padding: 38px 34px; border-right: 1px solid var(--ax-line); }
-.ax-step:last-child { border: 0; }
-.ax-step .n { font: 700 3.4rem var(--ax-display); color: transparent; -webkit-text-stroke: 1px rgba(155, 140, 255, 0.6); line-height: 1; margin-bottom: 22px; }
-.ax-step p { color: var(--ax-muted); margin-top: 10px; font-size: 0.98rem; }
-.ax-step-follow {
-  margin-top: 18px;
+.ax-steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.ax-step {
+  padding: 38px 34px;
   border: 1px solid var(--ax-line);
   border-radius: 26px;
   background: var(--ax-bg2);
 }
+.ax-step .n { font: 700 3.4rem var(--ax-display); color: transparent; -webkit-text-stroke: 1px rgba(155, 140, 255, 0.6); line-height: 1; margin-bottom: 22px; }
+.ax-step p { color: var(--ax-muted); margin-top: 10px; font-size: 0.98rem; }
 
 .ax-uses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .ax-use { padding: 26px; border-radius: 16px; border: 1px solid var(--ax-line); background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent); }
@@ -825,7 +829,6 @@
   .ax-steps { grid-template-columns: 1fr 1fr; }
   .ax-card-wide { grid-column: span 2; }
   .ax-uses { grid-template-columns: 1fr 1fr; }
-  .ax-step { border-right: 0; border-bottom: 1px solid var(--ax-line); }
   .ax-board header,
   .ax-row { grid-template-columns: 1.2fr 0.9fr 0.9fr; padding: 14px; }
 }
