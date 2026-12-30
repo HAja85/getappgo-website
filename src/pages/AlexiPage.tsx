@@ -30,6 +30,12 @@ function ProductVideo() {
   const copy = alexiHome[lang];
   const [play, setPlay] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const videoId = DRIVE_VIDEO_ID[lang];
+
+  useEffect(() => {
+    setPlay(false);
+    setExpanded(false);
+  }, [lang]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -60,7 +66,7 @@ function ProductVideo() {
           <div className={`ax-video${play ? " ax-video--playing" : ""}`}>
             {play ? (
               <>
-                <DriveVideoFrame title={copy.videoHeading} videoId={DRIVE_VIDEO_ID[lang]} />
+                <DriveVideoFrame key={videoId} title={copy.videoHeading} videoId={videoId} />
                 <button
                   type="button"
                   className="ax-video-tool ax-video-tool-enlarge"
@@ -300,12 +306,11 @@ export function AlexiPage() {
                 <p>{step.body}</p>
               </div>
             ))}
-            <div className="ax-step">
-              <div className="n">4</div>
-              <h3>{copy.followTitle}</h3>
-              <p>{copy.followBody}</p>
-              <p>{copy.followSupport}</p>
-            </div>
+          </div>
+          <div className="ax-how-follow">
+            <h3>{copy.followTitle}</h3>
+            <p>{copy.followBody}</p>
+            <p>{copy.followSupport}</p>
           </div>
         </div>
       </section>
