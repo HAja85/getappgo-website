@@ -157,7 +157,7 @@ const en = {
   hero: {
     badge: "Digital Transformation-as-a-Service",
     title: "DTaaS Solutions",
-    sub: "Custom business software, AI applications that connect and automate your systems, and the IT hardware your teams run on, all delivered by ZillionxAI.",
+    sub: "Custom business software and AI applications that connect and automate your systems, all delivered by ZillionxAI.",
     cta: "Request Demo",
     stats: [
       { value: "3", label: "Service lines", gradient: false },
@@ -456,7 +456,7 @@ const en = {
       name: "Full name",
       company: "Company",
       email: "Work email",
-      phone: "Phone / WhatsApp",
+      phone: "Phone",
       interest: "Interested in",
       interestPlaceholder: "Select a service or product",
       groups: { services: "Solutions", agents: "AI voice agents", products: "Products" },
@@ -465,7 +465,7 @@ const en = {
       submit: "Request a Consultation",
       sending: "Sending…",
       success: "Request received. A specialist will contact you shortly.",
-      error: "Unable to send your request. Please try WhatsApp or email.",
+      error: "Unable to send your request. Please try email.",
     },
     interests: [
       {

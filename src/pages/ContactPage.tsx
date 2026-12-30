@@ -14,10 +14,7 @@ const inputClass =
   "h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-[#505FD0] focus:bg-white focus:ring-2 focus:ring-[#505FD0]/20";
 
 const UAT_CONTACT = {
-  phone: "+971 505774792",
-  email: "services@zillionxai.com",
-  whatsapp: "+971 505774792",
-  whatsappE164: "971505774792",
+  email: "Info@zillionxai.com",
 };
 
 function interestSlug(href: string): string {
@@ -75,8 +72,6 @@ export function ContactPage() {
     }
   }
 
-  const whatsappHref = `https://wa.me/${UAT_CONTACT.whatsappE164}?text=${encodeURIComponent("Hi, I'm interested in ZillionxAI. I'd like to talk to an expert.")}`;
-
   return (
     <>
       <Seo path="/contact" title="Contact" description={copy.contact.seoDescription} />
@@ -104,10 +99,8 @@ export function ContactPage() {
 
       <section className="relative z-[1] bg-white">
         <div className="cs-container">
-          <ul className="-mt-12 grid gap-4 md:grid-cols-3">
-            <ContactCard icon="phone" title={copy.contact.cards.phone.title} body={copy.contact.cards.phone.body} value={UAT_CONTACT.phone} href={`tel:${UAT_CONTACT.phone}`} />
+          <ul className="-mt-12 grid max-w-xl gap-4">
             <ContactCard icon="mail" title={copy.contact.cards.email.title} body={copy.contact.cards.email.body} value={UAT_CONTACT.email} href={`mailto:${UAT_CONTACT.email}`} />
-            <ContactCard icon="whatsapp" title={copy.contact.cards.whatsapp.title} body={copy.contact.cards.whatsapp.body} value={UAT_CONTACT.whatsapp} href={whatsappHref} external />
           </ul>
         </div>
       </section>
@@ -211,12 +204,11 @@ export function ContactPage() {
   );
 }
 
-function ContactCard({ icon, title, body, value, href, external }: { icon: "phone" | "mail" | "whatsapp"; title: string; body: string; value: string; href: string; external?: boolean }) {
+function ContactCard({ icon, title, body, value, href }: { icon: "mail"; title: string; body: string; value: string; href: string }) {
   return (
     <li>
       <a
         href={href}
-        {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
         className="focus-ring flex h-full flex-col rounded-2xl border border-slate-100 bg-white p-6 shadow-lg transition-shadow hover:shadow-xl"
       >
         <span className="flex items-center gap-3">

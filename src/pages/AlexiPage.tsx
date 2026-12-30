@@ -162,7 +162,6 @@ function ProductVideo() {
           {play ? (
             <>
               <DriveVideoFrame />
-              <PlayInPageHint />
               <button
                 type="button"
                 className="ax-video-tool ax-video-tool-enlarge"
@@ -199,14 +198,6 @@ function ProductVideo() {
         ) : null}
       </div>
     </div>
-  );
-}
-
-function PlayInPageHint() {
-  return (
-    <p className="ax-video-hint" aria-live="polite">
-      Plays here — does not open Google Drive
-    </p>
   );
 }
 
@@ -300,11 +291,6 @@ export function AlexiPage() {
               <button type="button" className="ax-btn ax-btn-primary" onClick={() => preset("demo")}>
                 Book a Live Demo and Live Test
               </button>
-            </div>
-            <div className="ax-assure">
-              <span>Hosted on Azure UAE North - UAE PDPL, DIFC & ADGM Compliant</span>
-              <span>Native e& / du & Bring Your Own SIP Ready</span>
-              <span>Live in 4 Days</span>
             </div>
           </div>
 
@@ -448,6 +434,12 @@ export function AlexiPage() {
               <p>Start with a pilot line, review real conversations, then scale to every call as your confidence grows.</p>
             </div>
           </div>
+          <div className="ax-step ax-step-follow">
+            <div className="n">4</div>
+            <h3>Your business stays focused on customers. We take care of Alexi</h3>
+            <p>Go live in days, not months. Our three-step onboarding gets Alexi fully operational — then our managed services team handles monitoring, upgrades, compliance, and continuous support and improvement so you never have to worry.</p>
+            <p>24 hours a day, 7 days a week support based on priority level.</p>
+          </div>
         </div>
       </section>
 
@@ -472,29 +464,6 @@ export function AlexiPage() {
                 <p>{body}</p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="case-studies" className="ax-section" style={{ paddingTop: 0 }}>
-        <div className="ax-wrap">
-          <div className="ax-head">
-            <h2>Where teams start with Alexi</h2>
-            <p>Three common first projects. Most teams begin with one line or campaign, then expand.</p>
-          </div>
-          <div className="ax-cards">
-            <article className="ax-card">
-              <h3>Order confirmation calls</h3>
-              <p>Alexi calls each customer to confirm details and delivery windows, logs the result in your order system and flags problems for your team.</p>
-            </article>
-            <article className="ax-card">
-              <h3>Instant lead follow-up</h3>
-              <p>New enquiry comes in, Alexi calls within moments, qualifies the lead and books time with the right salesperson.</p>
-            </article>
-            <article className="ax-card">
-              <h3>After-hours reception</h3>
-              <p>Nights, weekends and holidays are covered. Callers get answers or bookings, and urgent cases reach your on-call team.</p>
-            </article>
           </div>
         </div>
       </section>
