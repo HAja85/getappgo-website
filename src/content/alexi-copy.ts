@@ -161,7 +161,7 @@ const homeEn: AlexiHomeCopy = {
   pill: "AI FRONT DESK & CALL CENTER • POWERED BY ZILLIONXAI",
   heroPoints: ["Answers", "Understands", "Acts", "Follows Through"],
   lead: "Meet Alexi—Your AI front desk and AI call center. Answer inbound calls, follow up on leads, book appointments, qualify customers, and connect every conversation to your business systems. Available 24/7 and fluent in Arabic, English, and your preferred languages.",
-  heroCta: "Book a Live Demo and Live Test",
+  heroCta: "Book a Live Demo",
   chips: ["Inbound calls", "Outbound campaigns", "Appointment booking", "Lead qualification", "Live human handoff"],
   coverageTitle: "One AI Call Center. Every conversation covered.",
   coverageBody: "Replace missed calls, voicemail and hold queues with an AI Call Center that talks like your best team member and works every hour of the day.",
@@ -284,7 +284,7 @@ const homeEn: AlexiHomeCopy = {
     {
       title: "ENTERPRISE-GRADE ARCHITECTURE & COMPLIANCE",
       points: [
-        "Hosted in Azure UAE North, compliant with UAE PDPL, DIFC, and ADGM data residency requirements.",
+        "Hosted in Azure UAE North and your preferred compliance territory, on demand to meet data residency requirements",
         "Bring Your Own SIP or connect natively with e& and du—with enterprise-grade security, regional sovereignty, and no vendor lock-in.",
       ],
     },
@@ -356,7 +356,7 @@ const homeAr: AlexiHomeCopy = {
   pill: "مكتب الاستقبال ومركز الاتصال بالذكاء الاصطناعي • بدعم من ZILLIONXAI",
   heroPoints: ["يرد", "يفهم", "ينفّذ", "يتابع حتى النهاية"],
   lead: "تعرّف على Alexi—مكتب الاستقبال ومركز الاتصال بالذكاء الاصطناعي. يرد على المكالمات الواردة، ويتابع العملاء المحتملين، ويحجز المواعيد، ويؤهل العملاء، ويربط كل محادثة بأنظمة عملك. متاح على مدار الساعة ويتحدث العربية والإنجليزية واللغات التي تفضّلها.",
-  heroCta: "احجز عرضًا مباشرًا وتجربة مباشرة",
+  heroCta: "احجز عرضًا مباشرًا",
   chips: ["مكالمات واردة", "حملات صادرة", "حجز المواعيد", "تأهيل العملاء المحتملين", "تسليم بشري مباشر"],
   coverageTitle: "مركز اتصال واحد بالذكاء الاصطناعي. كل محادثة مغطاة.",
   coverageBody: "استبدل المكالمات الفائتة والبريد الصوتي وطوابير الانتظار بمركز اتصال يتحدث كأفضل أفراد فريقك ويعمل في كل ساعة.",
@@ -479,7 +479,7 @@ const homeAr: AlexiHomeCopy = {
     {
       title: "بنية وامتثال بمستوى المؤسسات",
       points: [
-        "مستضاف في Azure UAE North، ومتوافق مع متطلبات إقامة البيانات في قانون حماية البيانات الشخصية الإماراتي وDIFC وADGM.",
+        "مستضاف في Azure UAE North ومنطقة الامتثال التي تفضّلها، عند الطلب لتلبية متطلبات إقامة البيانات",
         "أحضر خط SIP الخاص بك أو اتصل مباشرة مع e& وdu—بأمان مؤسسي وسيادة إقليمية ودون احتكار للمورّد.",
       ],
     },
